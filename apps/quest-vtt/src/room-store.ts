@@ -1292,7 +1292,7 @@ export function updateRoomToolsAndWeather(params: {
 }
 
 /**
- * Returns the Unraid disk directory for personal custom tokens (/app/data/custom-tokens).
+ * Returns the persistent disk directory for personal custom tokens (PVC /app/data/custom-tokens).
  */
 export function getCustomTokensDir(): string {
   if (process.env.NODE_ENV === "test") {
@@ -1302,12 +1302,24 @@ export function getCustomTokensDir(): string {
   return path.join(dataDir, "custom-tokens");
 }
 
-/**
- * Scans /app/data/custom-tokens for personal token images dropped on Unraid.
- */
-export function listCustomTokenAssets(): Array<{ filename: string; name: string; url: string }> {
+export function getCustomPropsDir(): string {
+  if (process.env.NODE_ENV === "test") {
+    return path.join(process.cwd(), "data", ".test", "custom-props");
+  }
+  const dataDir = process.env.HEARTHQUEST_DATA_DIR || path.join(process.cwd(), "data");
+  return path.join(dataDir, "custom-props");
+}
+
+export function getCustomTilesDir(): string {
+  if (process.env.NODE_ENV === "test") {
+    return path.join(process.cwd(), "data", ".test", "custom-tiles");
+  }
+  const dataDir = process.env.HEARTHQUEST_DATA_DIR || path.join(process.cwd(), "data");
+  return path.join(dataDir, "custom-tiles");
+}
+
+function listCustomMediaInDir(dir: string, urlPrefix: string): Array<{ filename: string; name: string; url: string }> {
   try {
-    const dir = getCustomTokensDir();
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
@@ -1318,11 +1330,32 @@ export function listCustomTokenAssets(): Array<{ filename: string; name: string;
       .map((filename) => ({
         filename,
         name: path.basename(filename, path.extname(filename)).replace(/[-_]+/g, " "),
-        url: `/custom-tokens/${encodeURIComponent(filename)}`,
+        url: `${urlPrefix}${encodeURIComponent(filename)}`,
       }));
   } catch {
     return [];
   }
+}
+
+/**
+ * Scans PVC custom-tokens folder for user/synced token images.
+ */
+export function listCustomTokenAssets(): Array<{ filename: string; name: string; url: string }> {
+  return listCustomMediaInDir(getCustomTokensDir(), "/custom-tokens/");
+}
+
+/**
+ * Scans PVC custom-props folder for user/synced scenery prop images.
+ */
+export function listCustomPropAssets(): Array<{ filename: string; name: string; url: string }> {
+  return listCustomMediaInDir(getCustomPropsDir(), "/custom-props/");
+}
+
+/**
+ * Scans PVC custom-tiles folder for user/synced seamless ground tiles.
+ */
+export function listCustomTileAssets(): Array<{ filename: string; name: string; url: string }> {
+  return listCustomMediaInDir(getCustomTilesDir(), "/custom-tiles/");
 }
 
 /**
@@ -1805,7 +1838,7 @@ export function updateRoomMapProps(params: {
   gridX?: number;
   gridY?: number;
   rotationDeg?: number;
-  groundTileTheme?: GroundTileTheme;
+  groundTileTheme?: GroundTileTheme | string;
   zoneId?: string;
 }): { room: RoomSessionState; addedProp?: MapPropPlacement } {
   const room = getOrCreateRoom(params.roomCode);
@@ -1816,12 +1849,14 @@ export function updateRoomMapProps(params: {
   let addedProp: MapPropPlacement | undefined;
 
   if (params.action === "STAMP" && params.propKey) {
+    const gx = Math.max(0, Math.min((room.gridCols || 10) - 0.5, Number(params.gridX ?? 1)));
+    const gy = Math.max(0, Math.min((room.gridRows || 6) - 0.5, Number(params.gridY ?? 1)));
+    const rotDeg = Number.isFinite(params.rotationDeg) ? Number(params.rotationDeg) : 0;
+
     const catalogEntry = Object.hasOwn(HEARTHQUEST_ASSETS.mapProps, params.propKey)
       ? (HEARTHQUEST_ASSETS.mapProps as Record<string, any>)[params.propKey]
       : undefined;
     if (catalogEntry) {
-      const gx = Math.max(0, Math.min((room.gridCols || 10) - 0.5, Number(params.gridX ?? 1)));
-      const gy = Math.max(0, Math.min((room.gridRows || 6) - 0.5, Number(params.gridY ?? 1)));
       addedProp = {
         id: secureRandomId("mprop"),
         propKey: params.propKey,
@@ -1832,28 +1867,62 @@ export function updateRoomMapProps(params: {
         gridY: gy,
         widthSq: catalogEntry.defaultWidthSq ?? 1,
         heightSq: catalogEntry.defaultHeightSq ?? 1,
-        rotationDeg: Number.isFinite(params.rotationDeg) ? Number(params.rotationDeg) : 0,
+        rotationDeg: rotDeg,
         zLayer: catalogEntry.zLayer || "OBJECT",
         lightRadius: catalogEntry.lightRadius,
         lightColor: catalogEntry.lightColor,
       };
       room.mapProps.push(addedProp);
+    } else if (params.propKey.startsWith("custom:/custom-props/")) {
+      const [rawUrl, rawLabel] = params.propKey.slice("custom:".length).split("|");
+      const match = /^\/custom-props\/([^/?#]+\.(svg|png|jpg|jpeg|webp))$/i.exec(rawUrl || "");
+      if (match) {
+        const safeName = path.basename(decodeURIComponent(match[1]));
+        const propsDir = path.resolve(getCustomPropsDir());
+        const filePath = path.resolve(propsDir, safeName);
+        if (filePath.startsWith(propsDir + path.sep) && fs.existsSync(filePath)) {
+          addedProp = {
+            id: secureRandomId("mprop"),
+            propKey: params.propKey,
+            label: (rawLabel || safeName).slice(0, 60),
+            category: "FURNITURE",
+            assetPath: `/custom-props/${encodeURIComponent(safeName)}`,
+            gridX: gx,
+            gridY: gy,
+            widthSq: 1.2,
+            heightSq: 1.2,
+            rotationDeg: rotDeg,
+            zLayer: "OBJECT",
+          };
+          room.mapProps.push(addedProp);
+        }
+      }
     }
   } else if (params.action === "REMOVE" && params.propId) {
     room.mapProps = room.mapProps.filter((p) => p.id !== params.propId);
   } else if (params.action === "CLEAR") {
     room.mapProps = [];
   } else if (params.action === "SET_GROUND_TILE" && params.groundTileTheme) {
-    if (params.zoneId) {
-      const targetZone = room.zones.find((z) => z.id === params.zoneId);
-      if (targetZone) {
-        targetZone.groundTileTheme = params.groundTileTheme;
+    const themeVal = String(params.groundTileTheme).trim();
+    const customTileMatch = /^CUSTOM:(\/custom-tiles\/[^/?#]+\.(svg|png|jpg|jpeg|webp))$/i.exec(themeVal);
+    let safeTileTheme: string | null = null;
+    if (customTileMatch) {
+      safeTileTheme = `CUSTOM:${customTileMatch[1]}`;
+    } else if (/^[A-Z0-9_]+$/.test(themeVal)) {
+      safeTileTheme = themeVal;
+    }
+    if (safeTileTheme) {
+      if (params.zoneId) {
+        const targetZone = room.zones.find((z) => z.id === params.zoneId);
+        if (targetZone) {
+          targetZone.groundTileTheme = safeTileTheme;
+        }
+      } else {
+        room.groundTileTheme = safeTileTheme;
+        room.zones.forEach((z) => {
+          z.groundTileTheme = safeTileTheme;
+        });
       }
-    } else {
-      room.groundTileTheme = params.groundTileTheme;
-      room.zones.forEach((z) => {
-        z.groundTileTheme = params.groundTileTheme;
-      });
     }
   }
 

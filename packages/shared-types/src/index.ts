@@ -281,7 +281,11 @@ export type GroundTileTheme =
   | "TAVERN_PLANKS"
   | "SNOW_TUNDRA"
   | "SAND_DESERT"
-  | "LAVA_MAGMA";
+  | "LAVA_MAGMA"
+  | "CC0_MARBLE_HALL"
+  | "CC0_ANCIENT_COBBLE"
+  | "CC0_OVERGROWN_LAIR"
+  | "CC0_CRYSTAL_CAVERN";
 
 export interface MapPropPlacement {
   id: string;
@@ -311,7 +315,7 @@ export interface MapRoomZone {
   hasSecretTrap?: boolean;
   trapDescription?: string;
   ambientSoundscape: "COZY_TAVERN" | "WHISPERING_WOODS" | "GOBLIN_KITCHEN" | "CRYSTAL_CAVERN";
-  groundTileTheme?: GroundTileTheme;
+  groundTileTheme?: GroundTileTheme | string;
 }
 
 export interface StoryBranchChoice {
@@ -474,7 +478,7 @@ export interface RoomSessionState {
   stageMoodArtUrl?: string;
   sessionOpeningHook?: string;
   activeRpPrompt?: StoryRpPrompt | null;
-  groundTileTheme?: GroundTileTheme;
+  groundTileTheme?: GroundTileTheme | string;
   mapProps?: MapPropPlacement[];
 }
 

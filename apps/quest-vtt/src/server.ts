@@ -27,9 +27,13 @@ import {
   forgeActorAndTokenInRoom,
   generateJoinQrSvg,
   generateOneShotInRoom,
+  getCustomPropsDir,
+  getCustomTilesDir,
   getCustomTokensDir,
   getOrCreateRoom,
   hasRoomInStore,
+  listCustomPropAssets,
+  listCustomTileAssets,
   listCustomTokenAssets,
   moveRoomToken,
   openRoomLootChest,
@@ -49,6 +53,7 @@ import {
   updateRoomSettings,
   updateRoomToolsAndWeather,
 } from "./room-store";
+import { getSyncedAssetPacksStatus, syncOpenAssetPacksToDataDir } from "./open-pack-sync";
 import {
   activateLicenseOnVttAccount,
   authorizeRoomAccess,
@@ -391,17 +396,23 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  if (pathname.startsWith("/custom-tokens/") && req.method === "GET") {
+  const customMounts: Array<{ prefix: string; dirFn: () => string }> = [
+    { prefix: "/custom-tokens/", dirFn: getCustomTokensDir },
+    { prefix: "/custom-props/", dirFn: getCustomPropsDir },
+    { prefix: "/custom-tiles/", dirFn: getCustomTilesDir },
+  ];
+  const matchedCustomMount = req.method === "GET" ? customMounts.find((m) => pathname.startsWith(m.prefix)) : undefined;
+  if (matchedCustomMount) {
     let filename = "";
     try {
-      filename = decodeURIComponent(pathname.replace(/^\/custom-tokens\//, ""));
+      filename = decodeURIComponent(pathname.slice(matchedCustomMount.prefix.length));
     } catch {
       res.writeHead(400, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ ok: false, error: "Invalid filename" }));
       return;
     }
     const safeName = path.basename(filename);
-    const customDir = path.resolve(getCustomTokensDir());
+    const customDir = path.resolve(matchedCustomMount.dirFn());
     const filePath = path.resolve(customDir, safeName);
     if (filePath.startsWith(customDir + path.sep) && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
       const ext = path.extname(filePath).toLowerCase();
@@ -436,7 +447,7 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  if (pathname === "/api/custom-tokens" && req.method === "GET") {
+  if ((pathname === "/api/custom-tokens" || pathname === "/api/custom-assets") && req.method === "GET") {
     const auth = authorizeRoomAccess({
       account: getVttAccountByToken(extractSessionToken(req)),
       guestToken: extractGuestToken(req, undefined, parsedUrl),
@@ -452,6 +463,9 @@ const server = http.createServer(async (req, res) => {
       JSON.stringify({
         ok: true,
         tokens: listCustomTokenAssets(),
+        props: listCustomPropAssets(),
+        tiles: listCustomTileAssets(),
+        syncedPacks: getSyncedAssetPacksStatus(),
       })
     );
     return;
@@ -1145,6 +1159,42 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (pathname === "/api/admin/sync-open-packs" && req.method === "POST") {
+    let body: any = {};
+    try {
+      body = await readJsonBody(req);
+    } catch {
+      res.writeHead(400, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: "Invalid JSON payload." }));
+      return;
+    }
+    const account = getVttAccountByToken(extractSessionToken(req, body));
+    if (!account || account.role !== "ADMIN") {
+      res.writeHead(403, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: "Admin access required to sync open-licensed asset packs." }));
+      return;
+    }
+    try {
+      const syncResult = await syncOpenAssetPacksToDataDir({
+        force: Boolean(body.force),
+        packIds: Array.isArray(body.packIds) ? body.packIds.map(String) : undefined,
+      });
+      res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "private, no-store" });
+      res.end(
+        JSON.stringify({
+          ...syncResult,
+          tokens: listCustomTokenAssets(),
+          props: listCustomPropAssets(),
+          tiles: listCustomTileAssets(),
+        })
+      );
+    } catch (err: any) {
+      res.writeHead(500, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: err?.message || "Failed to sync open packs" }));
+    }
+    return;
+  }
+
   // Enforce authentication & strict per-user room isolation across ALL /api/room/* mutations
   let authedBody: any = null;
   let requestAccountForRoomPost: ReturnType<typeof getVttAccountByToken> = null;
@@ -1617,6 +1667,19 @@ server.keepAliveTimeout = 5_000;
 if (process.env.NODE_ENV !== "test") {
   server.listen(PORT, "0.0.0.0", () => {
     console.log(`[quest-vtt] Family Tabletop Server listening on http://0.0.0.0:${PORT}`);
+    if (process.env.HEARTHQUEST_AUTO_SYNC_PACKS === "true") {
+      syncOpenAssetPacksToDataDir()
+        .then((res) => {
+          if (res.downloadedCount > 0) {
+            console.log(
+              `[quest-vtt] Auto-synced ${res.downloadedCount} CC0/CC-BY asset(s) to PVC (${res.syncedPacks.join(", ")})`
+            );
+          }
+        })
+        .catch((err) => {
+          console.warn("[quest-vtt] HEARTHQUEST_AUTO_SYNC_PACKS warning:", err?.message || err);
+        });
+    }
   });
 }
 

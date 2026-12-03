@@ -18,6 +18,6 @@ description: Tracks all canonical campaign plots, bosses, factions, and map zone
 
 ## 3. Build Currency Stamp
 <!-- HEARTHQUEST_SKILL_BUILD_STAMP:START -->
-- **Last Verified Build**: `v0.1.34` (Build `#35`)
-- **Updated At**: `2026-12-03T16:07:59.592Z`
+- **Last Verified Build**: `v0.1.35` (Build `#36`)
+- **Updated At**: `2026-12-03T17:16:02.800Z`
 <!-- HEARTHQUEST_SKILL_BUILD_STAMP:END -->

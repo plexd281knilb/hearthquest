@@ -573,6 +573,30 @@ export function renderVttAppHtml(
       background-repeat: repeat;
       filter: brightness(1.14) contrast(1.08);
     }
+    .bg-cc0-marble-hall {
+      background-image: url('/assets/tiles/cc0-marble-hall.png');
+      background-size: 10% 16.6667%;
+      background-repeat: repeat;
+      image-rendering: pixelated;
+    }
+    .bg-cc0-ancient-cobble {
+      background-image: url('/assets/tiles/cc0-ancient-cobble.png');
+      background-size: 10% 16.6667%;
+      background-repeat: repeat;
+      image-rendering: pixelated;
+    }
+    .bg-cc0-overgrown-lair {
+      background-image: url('/assets/tiles/cc0-overgrown-lair.png');
+      background-size: 10% 16.6667%;
+      background-repeat: repeat;
+      image-rendering: pixelated;
+    }
+    .bg-cc0-crystal-cavern {
+      background-image: url('/assets/tiles/cc0-crystal-cavern.png');
+      background-size: 10% 16.6667%;
+      background-repeat: repeat;
+      image-rendering: pixelated;
+    }
 
     body[data-theme="light"] .bg-bakery {
       background-image: url('/assets/tiles/tile-bakery-floor.svg');
@@ -645,6 +669,34 @@ export function renderVttAppHtml(
       background-size: 20% 33.3333%;
       background-repeat: repeat;
       filter: brightness(1.18) contrast(1.06);
+    }
+    body[data-theme="light"] .bg-cc0-marble-hall {
+      background-image: url('/assets/tiles/cc0-marble-hall.png');
+      background-size: 10% 16.6667%;
+      background-repeat: repeat;
+      image-rendering: pixelated;
+      filter: brightness(1.12);
+    }
+    body[data-theme="light"] .bg-cc0-ancient-cobble {
+      background-image: url('/assets/tiles/cc0-ancient-cobble.png');
+      background-size: 10% 16.6667%;
+      background-repeat: repeat;
+      image-rendering: pixelated;
+      filter: brightness(1.12);
+    }
+    body[data-theme="light"] .bg-cc0-overgrown-lair {
+      background-image: url('/assets/tiles/cc0-overgrown-lair.png');
+      background-size: 10% 16.6667%;
+      background-repeat: repeat;
+      image-rendering: pixelated;
+      filter: brightness(1.12);
+    }
+    body[data-theme="light"] .bg-cc0-crystal-cavern {
+      background-image: url('/assets/tiles/cc0-crystal-cavern.png');
+      background-size: 10% 16.6667%;
+      background-repeat: repeat;
+      image-rendering: pixelated;
+      filter: brightness(1.12);
     }
 
     /* High-visibility individual tile borders & reachable move range */
@@ -950,18 +1002,22 @@ export function renderVttAppHtml(
                   </button>
                 </div>
                 ${renderTabletopToolsControlsHtml()}
-                <!-- Custom Unraid Token Drop Folder Bar -->
+                <!-- Kubernetes PVC Dynamic Asset Library & Pack Sync Bar -->
                 <div id="custom-tokens-bar" class="mt-1 pt-2 border-t border-slate-700/40 flex flex-wrap items-center justify-between gap-2 text-xs max-w-full min-w-0">
                   <div class="flex flex-wrap items-center gap-2 max-w-full min-w-0">
-                    <span class="font-bold text-purple-400">📂 Unraid Custom Tokens:</span>
+                    <span class="font-bold text-purple-400">📂 Kubernetes PVC Assets:</span>
                     <select id="select-custom-token" class="theme-input border rounded-lg px-2 py-1 text-xs max-w-full min-w-0">
                       <option value="">Scanning /app/data/custom-tokens...</option>
                     </select>
                     <button onclick="spawnSelectedCustomToken()" class="px-2.5 py-1 rounded-lg font-bold bg-purple-600 hover:bg-purple-500 text-white shadow-sm">➕ Spawn on Map</button>
                     <button onclick="openTokenForgeModal()" class="px-2.5 py-1 rounded-lg font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm">⚒️ Foundry Token Forge</button>
+                    <button id="btn-sync-open-packs" type="button" onclick="syncOpenLicensedPacksToPvc()" class="px-2.5 py-1 rounded-lg font-bold bg-emerald-700 hover:bg-emerald-600 text-white shadow-sm">☁️ Sync Free CC0/CC-BY Packs</button>
                     <button onclick="refreshCustomTokens()" class="px-2 py-1 rounded-lg border border-slate-700 text-slate-300 hover:border-purple-400">🔄 Refresh</button>
                   </div>
-                  <span class="text-[11px] text-slate-400">Drop PNG/SVG/WebP files into <code class="text-amber-300">/app/data/custom-tokens</code></span>
+                  <div class="flex flex-wrap items-center gap-2 max-w-full min-w-0">
+                    <span id="sync-packs-status" class="text-[11px] text-emerald-300"></span>
+                    <span class="text-[11px] text-slate-400">PVC <code class="text-amber-300">/app/data/custom-{tokens,props,tiles}</code></span>
+                  </div>
                 </div>
                 <!-- Foundry Ground Textures & Scenery Prop Stamp Studio (Admin / Creator Only) -->
                 <div id="creator-map-props-studio" class="mt-1 pt-2 border-t border-amber-500/25 space-y-1.5 text-xs max-w-full min-w-0">
@@ -981,6 +1037,13 @@ export function renderVttAppHtml(
                         <option value="SNOW_TUNDRA">❄️ Frost Snow &amp; Tundra</option>
                         <option value="SAND_DESERT">🏜️ Desert Sand &amp; Dunes</option>
                         <option value="LAVA_MAGMA">🌋 Basalt &amp; Glowing Magma</option>
+                        <optgroup label="💎 Baked CC0 Tactical Tilesets">
+                          <option value="CC0_MARBLE_HALL">🏛️ Grand Marble Hall (CC0)</option>
+                          <option value="CC0_ANCIENT_COBBLE">🧱 Ancient Weathered Cobble (CC0)</option>
+                          <option value="CC0_OVERGROWN_LAIR">🌿 Overgrown Mossy Lair (CC0)</option>
+                          <option value="CC0_CRYSTAL_CAVERN">💎 Prism Crystal Cavern (CC0)</option>
+                        </optgroup>
+                        <optgroup id="optgroup-pvc-tiles" label="📂 Custom PVC Tiles (/app/data/custom-tiles)"></optgroup>
                       </select>
                     </div>
                     <span id="creator-stamp-status" class="text-[11px] text-slate-400">Pick a prop &amp; click board to stamp</span>
@@ -1049,7 +1112,24 @@ export function renderVttAppHtml(
                       <optgroup label="💀 Bones &amp; Dungeon Scatter">
                         <option value="bonesPileSkulls">💀 Old Bones &amp; Skull</option>
                         <option value="bonesSkeletonRemains">🦴 Forgotten Skeleton Remains</option>
+                        <option value="giMossyHeadstone">🪦 Crypt Grave Headstone (CC-BY)</option>
                       </optgroup>
+                      <optgroup label="🏛️ Open-Licensed Props (Game-Icons &amp; CC0)">
+                        <option value="giKeepCitadel">🏰 Miniature Keep Citadel (CC-BY)</option>
+                        <option value="giIronPortcullis">⛓️ Gatehouse Iron Portcullis (CC-BY)</option>
+                        <option value="giDwarvenThrone">🪑 Carved Dwarven Throne (CC-BY)</option>
+                        <option value="giRoyalThrone">👑 Gilded Royal Throne (CC-BY)</option>
+                        <option value="giIronboundChest">🧰 Ironbound Vault Chest (CC-BY)</option>
+                        <option value="giOrnateCoffer">💰 Ornate Treasure Coffer (CC-BY)</option>
+                        <option value="giReinforcedDoor">🚪 Reinforced Timber Door (CC-BY)</option>
+                        <option value="giMasterworkAnvil">⚒️ Masterwork Smithy Anvil (CC-BY)</option>
+                        <option value="giWitchCauldron">🧪 Bubbling Brew Cauldron (CC-BY)</option>
+                        <option value="giDeckCannon">💣 Galleon Iron Cannon (CC-BY)</option>
+                        <option value="giAirshipHelm">☸️ Ship Steering Wheel (CC-BY)</option>
+                        <option value="giVillageWindmill">🌾 Countryside Windmill Tower (CC-BY)</option>
+                        <option value="cc0ArcherStatue">🗿 Carved Archer Statue (CC0)</option>
+                      </optgroup>
+                      <optgroup id="optgroup-pvc-props" label="📂 Custom PVC Props (/app/data/custom-props)"></optgroup>
                     </select>
                     <button id="btn-toggle-prop-stamp" type="button" onclick="toggleCreatorPropStampMode()" class="px-2.5 py-1 rounded-lg font-bold bg-slate-800 hover:bg-emerald-700 text-slate-200 border border-slate-600 transition">
                       🖌️ Stamp Mode: OFF
@@ -3184,26 +3264,76 @@ export function renderVttAppHtml(
 
     async function refreshCustomTokens() {
       try {
-        const res = await fetch("/api/custom-tokens");
+        const res = await fetch("/api/custom-assets");
         const json = await res.json();
         const sel = document.getElementById("select-custom-token");
-        if (!sel) return;
-        sel.innerHTML = "";
-        const items = (json && json.tokens) || [];
-        if (items.length === 0) {
-          const opt = document.createElement("option");
-          opt.value = "";
-          opt.innerText = "(No custom tokens in folder yet)";
-          sel.appendChild(opt);
-        } else {
-          for (const tok of items) {
+        if (sel) {
+          sel.innerHTML = "";
+          const items = (json && json.tokens) || [];
+          if (items.length === 0) {
             const opt = document.createElement("option");
-            opt.value = tok.url + "|" + tok.name;
-            opt.innerText = "🖼️ " + tok.name;
+            opt.value = "";
+            opt.innerText = "(No custom tokens in PVC yet)";
             sel.appendChild(opt);
+          } else {
+            for (const tok of items) {
+              const opt = document.createElement("option");
+              opt.value = tok.url + "|" + tok.name;
+              opt.innerText = "🖼️ " + tok.name;
+              sel.appendChild(opt);
+            }
           }
         }
+        const propsGrp = document.getElementById("optgroup-pvc-props");
+        if (propsGrp) {
+          propsGrp.innerHTML = "";
+          const propItems = (json && json.props) || [];
+          for (const pr of propItems) {
+            const opt = document.createElement("option");
+            opt.value = "custom:" + pr.url + "|" + pr.name;
+            opt.innerText = "🖼️ " + pr.name;
+            propsGrp.appendChild(opt);
+          }
+        }
+        const tilesGrp = document.getElementById("optgroup-pvc-tiles");
+        if (tilesGrp) {
+          tilesGrp.innerHTML = "";
+          const tileItems = (json && json.tiles) || [];
+          for (const tl of tileItems) {
+            const opt = document.createElement("option");
+            opt.value = "CUSTOM:" + tl.url;
+            opt.innerText = "🖼️ " + tl.name;
+            tilesGrp.appendChild(opt);
+          }
+        }
+        const statusEl = document.getElementById("sync-packs-status");
+        if (statusEl && json && json.syncedPacks && Array.isArray(json.syncedPacks.syncedPackIds) && json.syncedPacks.syncedPackIds.length > 0) {
+          statusEl.innerText = "✅ " + json.syncedPacks.syncedPackIds.length + " PVC pack(s) synced";
+        }
       } catch {}
+    }
+
+    async function syncOpenLicensedPacksToPvc() {
+      const btn = document.getElementById("btn-sync-open-packs");
+      const statusEl = document.getElementById("sync-packs-status");
+      if (btn) btn.disabled = true;
+      if (statusEl) statusEl.innerText = "⏳ Downloading CC0/CC-BY packs to PVC...";
+      try {
+        const res = await apiPost("/api/admin/sync-open-packs", {});
+        if (res && res.ok) {
+          const total = ((res.tokens || []).length) + ((res.props || []).length) + ((res.tiles || []).length);
+          if (statusEl) {
+            statusEl.innerText = "✅ Synced " + (res.downloadedCount || 0) + " new file(s) (" + total + " custom assets in PVC)";
+          }
+          await refreshCustomTokens();
+        } else if (statusEl) {
+          statusEl.innerText = "⚠️ " + ((res && res.error) || "Sync skipped");
+        }
+      } catch (e) {
+        if (statusEl) statusEl.innerText = "⚠️ Pack sync failed";
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     async function spawnSelectedCustomToken() {
@@ -4272,6 +4402,10 @@ export function renderVttAppHtml(
         SNOW_TUNDRA: "bg-snow-tundra",
         SAND_DESERT: "bg-sand-desert",
         LAVA_MAGMA: "bg-lava-magma",
+        CC0_MARBLE_HALL: "bg-cc0-marble-hall",
+        CC0_ANCIENT_COBBLE: "bg-cc0-ancient-cobble",
+        CC0_OVERGROWN_LAIR: "bg-cc0-overgrown-lair",
+        CC0_CRYSTAL_CAVERN: "bg-cc0-crystal-cavern",
       };
       const groundThemeTileUrlMap = {
         BAKERY_FLOOR: "/assets/tiles/tile-bakery-floor.svg",
@@ -4286,17 +4420,35 @@ export function renderVttAppHtml(
         SNOW_TUNDRA: "/assets/tiles/tile-snow-tundra.svg",
         SAND_DESERT: "/assets/tiles/tile-sand-desert.svg",
         LAVA_MAGMA: "/assets/tiles/tile-lava-magma.svg",
+        CC0_MARBLE_HALL: "/assets/tiles/cc0-marble-hall.png",
+        CC0_ANCIENT_COBBLE: "/assets/tiles/cc0-ancient-cobble.png",
+        CC0_OVERGROWN_LAIR: "/assets/tiles/cc0-overgrown-lair.png",
+        CC0_CRYSTAL_CAVERN: "/assets/tiles/cc0-crystal-cavern.png",
       };
-      const defaultBgClass =
-        (state.groundTileTheme && groundThemeClassMap[state.groundTileTheme]) ||
-        (state.campaignId === "camp-clockwork-treehouse"
-          ? "bg-treehouse"
-          : state.campaignId === "camp-starlight-otter"
-          ? "bg-starlight"
-          : "bg-bakery");
+      const isCustomRoomTile = typeof state.groundTileTheme === "string" && state.groundTileTheme.startsWith("CUSTOM:/custom-tiles/");
+      const defaultBgClass = isCustomRoomTile
+        ? ""
+        : (state.groundTileTheme && groundThemeClassMap[state.groundTileTheme]) ||
+          (state.campaignId === "camp-clockwork-treehouse"
+            ? "bg-treehouse"
+            : state.campaignId === "camp-starlight-otter"
+            ? "bg-starlight"
+            : "bg-bakery");
       gridEl.className =
         "grid-board w-full rounded-xl overflow-hidden border-2 border-amber-500/50 relative select-none shadow-inner " +
         defaultBgClass;
+      if (isCustomRoomTile) {
+        const customUrl = state.groundTileTheme.slice("CUSTOM:".length);
+        gridEl.style.backgroundImage = "url('" + customUrl + "')";
+        gridEl.style.backgroundSize = "10% 16.6667%";
+        gridEl.style.backgroundRepeat = "repeat";
+        gridEl.style.imageRendering = "pixelated";
+      } else {
+        gridEl.style.backgroundImage = "";
+        gridEl.style.backgroundSize = "";
+        gridEl.style.backgroundRepeat = "";
+        gridEl.style.imageRendering = "";
+      }
       const groundSel = document.getElementById("select-ground-tile-theme");
       if (groundSel && state.groundTileTheme) {
         groundSel.value = state.groundTileTheme;
@@ -4376,10 +4528,18 @@ export function renderVttAppHtml(
               : isReachableSq
               ? "vtt-cell-reachable"
               : "hover:bg-amber-500/15");
-          if (!isFogged && zone && zone.groundTileTheme && groundThemeTileUrlMap[zone.groundTileTheme] && groundThemeClassMap[zone.groundTileTheme] !== defaultBgClass) {
-            cell.style.backgroundImage = "url('" + groundThemeTileUrlMap[zone.groundTileTheme] + "')";
-            cell.style.backgroundSize = "200% 200%";
-            cell.style.backgroundPosition = (x % 2 === 0 ? "0%" : "100%") + " " + (y % 2 === 0 ? "0%" : "100%");
+          if (!isFogged && zone && zone.groundTileTheme) {
+            if (typeof zone.groundTileTheme === "string" && zone.groundTileTheme.startsWith("CUSTOM:/custom-tiles/")) {
+              cell.style.backgroundImage = "url('" + zone.groundTileTheme.slice("CUSTOM:".length) + "')";
+              cell.style.backgroundSize = "100% 100%";
+              cell.style.imageRendering = "pixelated";
+            } else if (groundThemeTileUrlMap[zone.groundTileTheme] && groundThemeClassMap[zone.groundTileTheme] !== defaultBgClass) {
+              cell.style.backgroundImage = "url('" + groundThemeTileUrlMap[zone.groundTileTheme] + "')";
+              const isPixelTile = zone.groundTileTheme.startsWith("CC0_");
+              cell.style.backgroundSize = isPixelTile ? "100% 100%" : "200% 200%";
+              cell.style.backgroundPosition = isPixelTile ? "0% 0%" : (x % 2 === 0 ? "0%" : "100%") + " " + (y % 2 === 0 ? "0%" : "100%");
+              if (isPixelTile) cell.style.imageRendering = "pixelated";
+            }
           }
 
           if (x === zone?.gridX && y === 0) {

@@ -55,7 +55,11 @@ import {
   regenerateRoomProceduralMap,
   resetRoomsForTesting,
   saveRoomsToDisk,
+  getCustomPropsDir,
+  getCustomTilesDir,
   getCustomTokensDir,
+  listCustomPropAssets,
+  listCustomTileAssets,
   listCustomTokenAssets,
   spawnCustomTokenInRoom,
   submitHeroSkillRoll,
@@ -146,6 +150,7 @@ import {
   SRD_51_CC_BY_40_ATTRIBUTION,
 } from "../packages/srd-rules/src/index";
 import { renderAtmosphereControlsHtml } from "../apps/quest-vtt/src/combat-audio-engine";
+import { OPEN_ASSET_PACK_CATALOG, styleGameIconSvg, syncOpenAssetPacksToDataDir } from "../apps/quest-vtt/src/open-pack-sync";
 import { importAssetPack } from "./import-asset-pack";
 
 async function runVerification() {
@@ -2383,21 +2388,31 @@ async function runVerification() {
   // TEST 32: Foundry Ground Textures, Map Props (Trees/Furniture/Lights/Camp/Bones), Walls & RBAC
   // ------------------------------------------------------------------
   process.stdout.write("[Test 32/32] Foundry Map Assets (Ground Tiles, Trees, Furniture, Lights, Camp, Bones) ... ");
-  // 1. Validate every tile & mapProp SVG asset exists and contains valid XML <svg>...</svg>
+  // 1. Validate every tile & mapProp SVG/PNG asset exists and is valid
   for (const tileAsset of Object.values(HEARTHQUEST_ASSETS.tiles)) {
     const absTile = pathMod.default.join(process.cwd(), tileAsset.path.replace(/^\//, ""));
-    assert.ok(fsSync.default.existsSync(absTile), `Missing ground tile SVG: ${absTile}`);
-    const svgRaw = fsSync.default.readFileSync(absTile, "utf8");
-    assert.ok(svgRaw.includes("<svg") && svgRaw.includes("</svg>"), `Invalid ground tile SVG: ${tileAsset.path}`);
+    assert.ok(fsSync.default.existsSync(absTile), `Missing ground tile asset: ${absTile}`);
+    if (tileAsset.path.endsWith(".png")) {
+      const buf = fsSync.default.readFileSync(absTile);
+      assert.ok(buf.byteLength > 80 && buf[0] === 0x89 && buf[1] === 0x50, `Invalid ground tile PNG: ${tileAsset.path}`);
+    } else {
+      const svgRaw = fsSync.default.readFileSync(absTile, "utf8");
+      assert.ok(svgRaw.includes("<svg") && svgRaw.includes("</svg>"), `Invalid ground tile SVG: ${tileAsset.path}`);
+    }
   }
   assert.strictEqual(Object.keys(HEARTHQUEST_ASSETS.tiles).length >= 6, true, "Must include at least 6 ground tile textures");
   assert.strictEqual(Object.keys(HEARTHQUEST_ASSETS.mapProps).length >= 20, true, "Must include comprehensive Foundry prop catalog");
 
   for (const propAsset of Object.values(HEARTHQUEST_ASSETS.mapProps)) {
     const absProp = pathMod.default.join(process.cwd(), propAsset.path.replace(/^\//, ""));
-    assert.ok(fsSync.default.existsSync(absProp), `Missing map prop SVG: ${absProp}`);
-    const svgRaw = fsSync.default.readFileSync(absProp, "utf8");
-    assert.ok(svgRaw.includes("<svg") && svgRaw.includes("</svg>"), `Invalid map prop SVG: ${propAsset.path}`);
+    assert.ok(fsSync.default.existsSync(absProp), `Missing map prop asset: ${absProp}`);
+    if (propAsset.path.endsWith(".png")) {
+      const buf = fsSync.default.readFileSync(absProp);
+      assert.ok(buf.byteLength > 80 && buf[0] === 0x89 && buf[1] === 0x50, `Invalid map prop PNG: ${propAsset.path}`);
+    } else {
+      const svgRaw = fsSync.default.readFileSync(absProp, "utf8");
+      assert.ok(svgRaw.includes("<svg") && svgRaw.includes("</svg>"), `Invalid map prop SVG: ${propAsset.path}`);
+    }
   }
   assert.strictEqual(resolveGroundTileAsset("FOREST_GRASS"), HEARTHQUEST_ASSETS.tiles.forestGrass.path);
   assert.strictEqual(resolveGroundTileAsset("DUNGEON_STONE"), HEARTHQUEST_ASSETS.tiles.dungeonStone.path);
@@ -3085,7 +3100,7 @@ async function runVerification() {
   console.log("✅ PASSED");
 
   // Suite 36: Phase 1 & 2 Security Headers, Secure Cookies, Encrypted TTS Keys, Gemini Failover & Docker/CI Hygiene
-  process.stdout.write("[Test 36/37] Security Headers, Encrypted TTS Keys, Gemini Failover & Docker/CI... ");
+  process.stdout.write("[Test 36/38] Security Headers, Encrypted TTS Keys, Gemini Failover & Docker/CI... ");
   const nodeFsMod = await import("node:fs");
   const nodePathMod = await import("node:path");
   const repoRoot = nodePathMod.resolve(__dirname, "..");
@@ -3252,8 +3267,8 @@ async function runVerification() {
   assert.ok(workflowText.includes("scope=${{ github.ref_name }}"), "CI workflow must scope BuildKit cache by branch");
   console.log("✅ PASSED");
 
-  // Suite 37: 100-Asset Foundry Catalog, Resolvers, Mobile Responsive Classes & Asset Pack Importer
-  process.stdout.write("[Test 37/37] 100-Asset Foundry Catalog, Resolvers, Mobile Layout & Importer... ");
+  // Suite 37: 139-Asset Foundry Catalog, Resolvers, Mobile Responsive Classes & Asset Pack Importer
+  process.stdout.write("[Test 37/38] 139-Asset Foundry Catalog, Resolvers, Mobile Layout & Importer... ");
   const countFilesRec = (dir: string): number => {
     let n = 0;
     for (const ent of nodeFsMod.readdirSync(dir, { withFileTypes: true })) {
@@ -3264,7 +3279,7 @@ async function runVerification() {
     return n;
   };
   const assetDiskCount = countFilesRec(nodePathMod.join(repoRoot, "assets"));
-  assert.ok(assetDiskCount >= 100, `Expected >= 100 static assets on disk, found ${assetDiskCount}`);
+  assert.ok(assetDiskCount >= 135, `Expected >= 135 static assets on disk, found ${assetDiskCount}`);
 
   // Validate every entry in HEARTHQUEST_ASSETS exists, is non-empty, and passes SVG sanitization cleanly
   const assetGroups = [
@@ -3283,18 +3298,21 @@ async function runVerification() {
       const abs = nodePathMod.join(repoRoot, rel);
       assert.ok(nodeFsMod.existsSync(abs), `Asset missing on disk: ${rel}`);
       const buf = nodeFsMod.readFileSync(abs);
-      assert.ok(buf.byteLength > 200, `Asset unexpectedly empty/tiny: ${rel}`);
+      assert.ok(buf.byteLength > 80, `Asset unexpectedly empty/tiny: ${rel}`);
       if (rel.endsWith(".svg")) {
         const raw = buf.toString("utf8");
         assert.ok(raw.trim().startsWith("<svg"), `SVG must open with <svg: ${rel}`);
         assert.ok(raw.includes("</svg>"), `SVG must close with </svg>: ${rel}`);
         const cleaned = sanitizeSvgContent(raw);
         assert.ok(!/<script\b/i.test(cleaned) && !/\son[a-z]+\s*=/i.test(cleaned), `SVG contains unsafe markup: ${rel}`);
+      } else if (rel.endsWith(".png")) {
+        assert.strictEqual(buf[0], 0x89, `PNG signature invalid: ${rel}`);
+        assert.strictEqual(buf[1], 0x50, `PNG signature invalid: ${rel}`);
       }
     }
   }
 
-  // Verify all 12 GroundTileTheme variants resolve & render in VTT UI
+  // Verify all 16 GroundTileTheme variants resolve & render in VTT UI
   const allGroundThemes = [
     "BAKERY_FLOOR",
     "TREEHOUSE_WOOD",
@@ -3308,6 +3326,10 @@ async function runVerification() {
     "SNOW_TUNDRA",
     "SAND_DESERT",
     "LAVA_MAGMA",
+    "CC0_MARBLE_HALL",
+    "CC0_ANCIENT_COBBLE",
+    "CC0_OVERGROWN_LAIR",
+    "CC0_CRYSTAL_CAVERN",
   ] as const;
   const seenTilePaths = new Set<string>();
   const latestVttHtml = renderVttAppHtml(getOrCreateRoom("DRGN"));
@@ -3316,7 +3338,7 @@ async function runVerification() {
     seenTilePaths.add(pth);
     assert.ok(latestVttHtml.includes(`value="${th}"`), `VTT selector must include GroundTileTheme ${th}`);
   }
-  assert.strictEqual(seenTilePaths.size, 12, "All 12 GroundTileTheme variants must resolve to unique tile SVGs");
+  assert.strictEqual(seenTilePaths.size, 16, "All 16 GroundTileTheme variants must resolve to unique tile assets");
 
   // Verify SRD monster/NPC & 10 hero archetype asset resolvers + 6 trap resolvers
   assert.strictEqual(resolveTokenAsset({ name: "Skeleton Warrior" }), HEARTHQUEST_ASSETS.monsters.skeletonWarrior.path);
@@ -3376,8 +3398,122 @@ async function runVerification() {
   }
   console.log("✅ PASSED");
 
+  // Suite 38: Baked CC0/CC-BY Assets, Kubernetes PVC Custom Props/Tiles & Idempotent Pack Sync
+  process.stdout.write("[Test 38/38] Baked Open Assets, Kubernetes PVC Props/Tiles & Pack Sync... ");
+  assert.ok(nodeFsMod.existsSync(nodePathMod.join(repoRoot, "ATTRIBUTION.md")), "Root ATTRIBUTION.md must exist");
+  const attrText = nodeFsMod.readFileSync(nodePathMod.join(repoRoot, "ATTRIBUTION.md"), "utf8");
+  assert.ok(attrText.includes("Game-Icons.net") && attrText.includes("CC BY 3.0") && attrText.includes("CC0 1.0"));
+  assert.ok(dockerText.includes("ATTRIBUTION.md"), "Dockerfile must copy ATTRIBUTION.md into container image");
+
+  // Baked open-licensed token resolvers
+  assert.strictEqual(resolveTokenAsset({ name: "Labyrinth Minotaur" }), HEARTHQUEST_ASSETS.monsters.giMinotaurLabyrinth.path);
+  assert.strictEqual(resolveTokenAsset({ name: "Crimson Flame Dragon" }), HEARTHQUEST_ASSETS.monsters.giRedDragon.path);
+  assert.strictEqual(resolveTokenAsset({ name: "Tunnel Kobold" }), HEARTHQUEST_ASSETS.monsters.cc0TunnelKobold.path);
+  assert.strictEqual(resolveTokenAsset({ name: "Cave Ogre" }), HEARTHQUEST_ASSETS.monsters.cc0CaveOgre.path);
+  assert.strictEqual(resolveArchetypeAsset("Crusader Templar"), HEARTHQUEST_ASSETS.heroes.giCrusaderPaladin.path);
+  assert.strictEqual(resolveGroundTileAsset("CUSTOM:/custom-tiles/pvc-floor.png"), "/custom-tiles/pvc-floor.png");
+
+  // Style helper strips solid Game-Icons black canvas backdrop and scripts
+  const styledToken = styleGameIconSvg(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M0 0h512v512H0z"/><script>evil()</script><path fill="#fff" d="M20 20h40v40H20z"/></svg>`,
+    { kind: "token", glyphColor: "#f87171", gradId: "unitTest" }
+  );
+  assert.ok(!styledToken.includes("M0 0h512v512H0z") && !styledToken.includes("<script"), "Styler must strip backdrop & scripts");
+  assert.ok(styledToken.includes('viewBox="0 0 256 256"'), "Token style wrapper must produce 256x256 standee");
+
+  // Offline mock-fetch syncOpenAssetPacksToDataDir + idempotency check
+  const tinyValidPng = Buffer.from([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53,
+    0xde, 0x00, 0x00, 0x00, 0x0c, 0x49, 0x44, 0x41, 0x54, 0x08, 0xd7, 0x63, 0xf8, 0xcf, 0xc0, 0x00,
+    0x00, 0x03, 0x01, 0x01, 0x00, 0x18, 0xdd, 0x8d, 0xb0, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e,
+    0x44, 0xae, 0x42, 0x60, 0x82,
+  ]);
+  const pvcTmpDir = nodeFsMod.mkdtempSync(nodePathMod.join(nodeOsMod.tmpdir(), "hq-pvc-"));
+  try {
+    let fetchCalls = 0;
+    const mockFetch = (async (url: string | URL | Request) => {
+      fetchCalls++;
+      const s = String(url);
+      if (s.endsWith(".png")) {
+        return new Response(tinyValidPng, { status: 200, headers: { "Content-Type": "image/png" } });
+      }
+      return new Response(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M0 0h512v512H0z"/><path fill="#fff" d="M10 10h20v20H10z"/></svg>`,
+        { status: 200, headers: { "Content-Type": "image/svg+xml" } }
+      );
+    }) as typeof fetch;
+
+    const firstSync = await syncOpenAssetPacksToDataDir({ dataDir: pvcTmpDir, fetchImpl: mockFetch });
+    const expectedTotal = OPEN_ASSET_PACK_CATALOG.reduce((sum, p) => sum + p.entries.length, 0);
+    assert.strictEqual(firstSync.ok, true, "Offline mock sync must succeed cleanly");
+    assert.strictEqual(firstSync.downloadedCount, expectedTotal);
+    assert.strictEqual(fetchCalls, expectedTotal);
+    assert.ok(nodeFsMod.existsSync(nodePathMod.join(pvcTmpDir, "custom-tokens", "gi-red-dragon.svg")));
+    assert.ok(nodeFsMod.existsSync(nodePathMod.join(pvcTmpDir, "custom-props", "gi-keep-citadel.svg")));
+    assert.ok(nodeFsMod.existsSync(nodePathMod.join(pvcTmpDir, "custom-tiles", "cc0-marble-hall.png")));
+    assert.ok(nodeFsMod.existsSync(nodePathMod.join(pvcTmpDir, "ATTRIBUTION.md")));
+
+    const secondSync = await syncOpenAssetPacksToDataDir({ dataDir: pvcTmpDir, fetchImpl: mockFetch });
+    assert.strictEqual(secondSync.downloadedCount, 0, "Second sync without force must be idempotent");
+    assert.strictEqual(fetchCalls, expectedTotal, "Idempotent sync must make 0 network requests");
+    assert.strictEqual(secondSync.skippedPacks.length, OPEN_ASSET_PACK_CATALOG.length);
+  } finally {
+    nodeFsMod.rmSync(pvcTmpDir, { recursive: true, force: true });
+  }
+
+  // Test PVC custom-props / custom-tiles scanning, stamping, serving & admin RBAC
+  const pvcPropsDir = getCustomPropsDir();
+  const pvcTilesDir = getCustomTilesDir();
+  nodeFsMod.mkdirSync(pvcPropsDir, { recursive: true });
+  nodeFsMod.mkdirSync(pvcTilesDir, { recursive: true });
+  const tempPropPath = nodePathMod.join(pvcPropsDir, "test-pvc-barrel.svg");
+  const tempTilePath = nodePathMod.join(pvcTilesDir, "test-pvc-cobble.png");
+  nodeFsMod.writeFileSync(tempPropPath, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#d97706"/></svg>`, "utf8");
+  nodeFsMod.writeFileSync(tempTilePath, tinyValidPng);
+  try {
+    assert.ok(listCustomPropAssets().some((p) => p.url === "/custom-props/test-pvc-barrel.svg"));
+    assert.ok(listCustomTileAssets().some((t) => t.url === "/custom-tiles/test-pvc-cobble.png"));
+
+    const stampedCustom = updateRoomMapProps({
+      roomCode: "TOOL",
+      action: "STAMP",
+      propKey: "custom:/custom-props/test-pvc-barrel.svg|PVC Barrel",
+      gridX: 3,
+      gridY: 3,
+    });
+    assert.strictEqual(stampedCustom.addedProp?.assetPath, "/custom-props/test-pvc-barrel.svg");
+
+    const tiledCustom = updateRoomMapProps({
+      roomCode: "TOOL",
+      action: "SET_GROUND_TILE",
+      groundTileTheme: "CUSTOM:/custom-tiles/test-pvc-cobble.png",
+    });
+    assert.strictEqual(tiledCustom.room.groundTileTheme, "CUSTOM:/custom-tiles/test-pvc-cobble.png");
+
+    const propServe = await httpRequestWithHeaders(vttServer, "GET", "/custom-props/test-pvc-barrel.svg");
+    assert.strictEqual(propServe.status, 200);
+    assert.ok(String(propServe.headers["content-security-policy"] || "").includes("sandbox"));
+
+    const tileServe = await httpRequestWithHeaders(vttServer, "GET", "/custom-tiles/test-pvc-cobble.png");
+    assert.strictEqual(tileServe.status, 200);
+
+    const rbacSyncDeny = await httpRequestWithHeaders(
+      vttServer,
+      "POST",
+      "/api/admin/sync-open-packs",
+      { "Content-Type": "application/json" },
+      JSON.stringify({})
+    );
+    assert.strictEqual(rbacSyncDeny.status, 403, "Non-admin sync-open-packs must fail closed with 403");
+  } finally {
+    if (nodeFsMod.existsSync(tempPropPath)) nodeFsMod.unlinkSync(tempPropPath);
+    if (nodeFsMod.existsSync(tempTilePath)) nodeFsMod.unlinkSync(tempTilePath);
+  }
+  console.log("✅ PASSED");
+
   console.log("\n==========================================================");
-  console.log("   VERIFICATION SUMMARY: 37/37 SUITES PASSED (100% CLEAN) ");
+  console.log("   VERIFICATION SUMMARY: 38/38 SUITES PASSED (100% CLEAN) ");
   console.log("==========================================================");
   if (vttServer.listening) {
     vttServer.closeAllConnections?.();

@@ -1,6 +1,6 @@
 {
   "name": "hearthquest",
-  "version": "0.1.34",
+  "version": "0.1.35",
   "private": true,
   "description": "Zero-Prep Family Tabletop 5e Engine with AI GM Co-Pilot & Physical Print-on-Demand Fulfillment",
   "workspaces": [
@@ -18,6 +18,7 @@
     "test": "npm run verify",
     "verify": "npx tsx scripts/verify-all.ts",
     "import:assets": "npx tsx scripts/import-asset-pack.ts",
+    "sync:packs": "npx tsx scripts/sync-open-asset-packs.ts",
     "verify:push": "npx tsx scripts/release-verify.ts --sync",
     "bump:patch": "npx tsx scripts/release-verify.ts --bump=patch",
     "bump:minor": "npx tsx scripts/release-verify.ts --bump=minor",

@@ -77,6 +77,42 @@ export const HEARTHQUEST_ASSETS = {
       path: "/assets/tokens/heroes/artificer-tinker.svg",
       archetypeMatch: ["artificer", "tinker", "inventor", "engineer", "alchemist"],
     },
+    giCrusaderPaladin: {
+      id: "hero-gi-crusader-paladin",
+      name: "Crusader Paladin (Game-Icons)",
+      path: "/assets/tokens/heroes/gi-crusader-paladin.svg",
+      archetypeMatch: ["crusader", "templar", "champion"],
+    },
+    giArchmageElder: {
+      id: "hero-gi-archmage-elder",
+      name: "Elder Archmage (Game-Icons)",
+      path: "/assets/tokens/heroes/gi-archmage-elder.svg",
+      archetypeMatch: ["archmage", "spellweaver", "sage"],
+    },
+    giSkyValkyrie: {
+      id: "hero-gi-sky-valkyrie",
+      name: "Sky Valkyrie (Game-Icons)",
+      path: "/assets/tokens/heroes/gi-sky-valkyrie.svg",
+      archetypeMatch: ["valkyrie", "sky knight", "angelic"],
+    },
+    giCorsairCaptain: {
+      id: "hero-gi-corsair-captain",
+      name: "Corsair Swashbuckler (Game-Icons)",
+      path: "/assets/tokens/heroes/gi-corsair-captain.svg",
+      archetypeMatch: ["corsair", "swashbuckler", "buccaneer"],
+    },
+    giEldritchSeeker: {
+      id: "hero-gi-eldritch-seeker",
+      name: "Eldritch Hooded Seeker (Game-Icons)",
+      path: "/assets/tokens/heroes/gi-eldritch-seeker.svg",
+      archetypeMatch: ["warlock", "seeker", "shadowblade"],
+    },
+    cc0GuardianShield: {
+      id: "hero-cc0-guardian-shield",
+      name: "Golden Aegis Guardian (CC0)",
+      path: "/assets/tokens/heroes/cc0-guardian-shield.svg",
+      archetypeMatch: ["aegis", "bulwark", "vanguard hero"],
+    },
   },
   monsters: {
     goblinSprinkles: {
@@ -153,6 +189,81 @@ export const HEARTHQUEST_ASSETS = {
       id: "mon-town-guard",
       name: "Oakhaven Town Guard",
       path: "/assets/tokens/monsters/town-guard.svg",
+    },
+    giRedDragon: {
+      id: "mon-gi-red-dragon",
+      name: "Crimson Flame Dragon",
+      path: "/assets/tokens/monsters/gi-red-dragon.svg",
+    },
+    giMinotaurLabyrinth: {
+      id: "mon-gi-minotaur",
+      name: "Labyrinth Minotaur",
+      path: "/assets/tokens/monsters/gi-minotaur-labyrinth.svg",
+    },
+    giLichKing: {
+      id: "mon-gi-lich-king",
+      name: "Crowned Lich Lord",
+      path: "/assets/tokens/monsters/gi-lich-king.svg",
+    },
+    giStormHarpy: {
+      id: "mon-gi-storm-harpy",
+      name: "Tempest Harpy",
+      path: "/assets/tokens/monsters/gi-storm-harpy.svg",
+    },
+    giSwampHydra: {
+      id: "mon-gi-swamp-hydra",
+      name: "Many-Headed Swamp Hydra",
+      path: "/assets/tokens/monsters/gi-swamp-hydra.svg",
+    },
+    giLycanWerewolf: {
+      id: "mon-gi-lycan-werewolf",
+      name: "Silvermoon Werewolf",
+      path: "/assets/tokens/monsters/gi-lycan-werewolf.svg",
+    },
+    giLeviathanSerpent: {
+      id: "mon-gi-leviathan-serpent",
+      name: "Deep Sea Leviathan Serpent",
+      path: "/assets/tokens/monsters/gi-leviathan-serpent.svg",
+    },
+    giTricksterImp: {
+      id: "mon-gi-trickster-imp",
+      name: "Mischief Trickster Imp",
+      path: "/assets/tokens/monsters/gi-trickster-imp.svg",
+    },
+    giStoneGolem: {
+      id: "mon-gi-stone-golem",
+      name: "Runed Stone Golem",
+      path: "/assets/tokens/monsters/gi-stone-golem.svg",
+    },
+    giVampireLord: {
+      id: "mon-gi-vampire-lord",
+      name: "Crimson Castle Vampire",
+      path: "/assets/tokens/monsters/gi-vampire-lord.svg",
+    },
+    cc0CaveOgre: {
+      id: "mon-cc0-cave-ogre",
+      name: "Mountain Cave Ogre (CC0)",
+      path: "/assets/tokens/monsters/cc0-cave-ogre.png",
+    },
+    cc0TunnelKobold: {
+      id: "mon-cc0-tunnel-kobold",
+      name: "Tunnel Kobold Scout (CC0)",
+      path: "/assets/tokens/monsters/cc0-tunnel-kobold.png",
+    },
+    cc0CliffWyvern: {
+      id: "mon-cc0-cliff-wyvern",
+      name: "Crag Cliff Wyvern (CC0)",
+      path: "/assets/tokens/monsters/cc0-cliff-wyvern.png",
+    },
+    cc0TombMummy: {
+      id: "mon-cc0-tomb-mummy",
+      name: "Desert Tomb Mummy (CC0)",
+      path: "/assets/tokens/monsters/cc0-tomb-mummy.png",
+    },
+    cc0StoneGargoyle: {
+      id: "mon-cc0-stone-gargoyle",
+      name: "Winged Stone Gargoyle (CC0)",
+      path: "/assets/tokens/monsters/cc0-stone-gargoyle.png",
     },
   },
   props: {
@@ -237,6 +348,26 @@ export const HEARTHQUEST_ASSETS = {
       id: "tile-lava-magma",
       name: "Charred Basalt & Glowing Magma",
       path: "/assets/tiles/tile-lava-magma.svg",
+    },
+    cc0MarbleHall: {
+      id: "tile-cc0-marble-hall",
+      name: "Grand Marble Hall Floor (CC0)",
+      path: "/assets/tiles/cc0-marble-hall.png",
+    },
+    cc0AncientCobble: {
+      id: "tile-cc0-ancient-cobble",
+      name: "Ancient Weathered Cobble (CC0)",
+      path: "/assets/tiles/cc0-ancient-cobble.png",
+    },
+    cc0OvergrownLair: {
+      id: "tile-cc0-overgrown-lair",
+      name: "Overgrown Mossy Lair (CC0)",
+      path: "/assets/tiles/cc0-overgrown-lair.png",
+    },
+    cc0CrystalCavern: {
+      id: "tile-cc0-crystal-cavern",
+      name: "Prism Crystal Cavern Floor (CC0)",
+      path: "/assets/tiles/cc0-crystal-cavern.png",
     },
   },
   mapProps: {
@@ -673,6 +804,134 @@ export const HEARTHQUEST_ASSETS = {
       defaultHeightSq: 0.6,
       path: "/assets/map-props/nature-wooden-fence.svg",
     },
+    giIronboundChest: {
+      id: "prop-gi-ironbound-chest",
+      name: "Ironbound Vault Chest (Game-Icons)",
+      category: "DUNGEON" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.0,
+      defaultHeightSq: 1.0,
+      path: "/assets/map-props/gi-ironbound-chest.svg",
+    },
+    giReinforcedDoor: {
+      id: "prop-gi-reinforced-door",
+      name: "Reinforced Timber Door (Game-Icons)",
+      category: "DUNGEON" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.0,
+      defaultHeightSq: 1.0,
+      path: "/assets/map-props/gi-reinforced-door.svg",
+    },
+    giDwarvenThrone: {
+      id: "prop-gi-dwarven-throne",
+      name: "Carved Dwarven Throne (Game-Icons)",
+      category: "DUNGEON" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.15,
+      defaultHeightSq: 1.15,
+      path: "/assets/map-props/gi-dwarven-throne.svg",
+    },
+    giMasterworkAnvil: {
+      id: "prop-gi-masterwork-anvil",
+      name: "Masterwork Smithy Anvil (Game-Icons)",
+      category: "VILLAGE" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.1,
+      defaultHeightSq: 1.1,
+      path: "/assets/map-props/gi-masterwork-anvil.svg",
+    },
+    giMossyHeadstone: {
+      id: "prop-gi-mossy-headstone",
+      name: "Crypt Grave Headstone (Game-Icons)",
+      category: "BONES" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.0,
+      defaultHeightSq: 1.0,
+      path: "/assets/map-props/gi-mossy-headstone.svg",
+    },
+    giIronPortcullis: {
+      id: "prop-gi-iron-portcullis",
+      name: "Gatehouse Iron Portcullis (Game-Icons)",
+      category: "DUNGEON" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.25,
+      defaultHeightSq: 1.0,
+      path: "/assets/map-props/gi-iron-portcullis.svg",
+    },
+    giWitchCauldron: {
+      id: "prop-gi-witch-cauldron",
+      name: "Bubbling Brew Cauldron (Game-Icons)",
+      category: "ARCANE" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.05,
+      defaultHeightSq: 1.05,
+      lightRadius: 2.4,
+      lightColor: "#34d399",
+      path: "/assets/map-props/gi-witch-cauldron.svg",
+    },
+    giDeckCannon: {
+      id: "prop-gi-deck-cannon",
+      name: "Galleon Iron Cannon (Game-Icons)",
+      category: "VILLAGE" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.2,
+      defaultHeightSq: 1.0,
+      path: "/assets/map-props/gi-deck-cannon.svg",
+    },
+    giKeepCitadel: {
+      id: "prop-gi-keep-citadel",
+      name: "Miniature Keep Citadel (Game-Icons)",
+      category: "DUNGEON" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.6,
+      defaultHeightSq: 1.4,
+      path: "/assets/map-props/gi-keep-citadel.svg",
+    },
+    giAirshipHelm: {
+      id: "prop-gi-airship-helm",
+      name: "Ship Steering Wheel (Game-Icons)",
+      category: "WATER" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.05,
+      defaultHeightSq: 1.05,
+      path: "/assets/map-props/gi-airship-helm.svg",
+    },
+    giVillageWindmill: {
+      id: "prop-gi-village-windmill",
+      name: "Countryside Mill Tower (Game-Icons)",
+      category: "VILLAGE" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.5,
+      defaultHeightSq: 1.5,
+      path: "/assets/map-props/gi-village-windmill.svg",
+    },
+    giRoyalThrone: {
+      id: "prop-gi-royal-throne",
+      name: "Gilded Royal Throne (Game-Icons)",
+      category: "FURNITURE" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.2,
+      defaultHeightSq: 1.2,
+      path: "/assets/map-props/gi-royal-throne.svg",
+    },
+    giOrnateCoffer: {
+      id: "prop-gi-ornate-coffer",
+      name: "Ornate Treasure Coffer (Game-Icons)",
+      category: "DUNGEON" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.0,
+      defaultHeightSq: 1.0,
+      path: "/assets/map-props/gi-ornate-coffer.svg",
+    },
+    cc0ArcherStatue: {
+      id: "prop-cc0-archer-statue",
+      name: "Carved Archer Monument Statue (CC0)",
+      category: "DUNGEON" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.05,
+      defaultHeightSq: 1.05,
+      path: "/assets/map-props/cc0-archer-statue.png",
+    },
   },
   backgrounds: {
     hearthTavern: {
@@ -778,13 +1037,43 @@ export function resolveTokenAsset(token: {
     return HEARTHQUEST_ASSETS.monsters.chefSnickerdoodle.path;
   if (name.includes("sprinkles") || name.includes("goblin"))
     return HEARTHQUEST_ASSETS.monsters.goblinSprinkles.path;
-  if (name.includes("bugbear") || name.includes("ogre") || name.includes("troll"))
+  if (name.includes("ogre"))
+    return HEARTHQUEST_ASSETS.monsters.cc0CaveOgre.path;
+  if (name.includes("kobold"))
+    return HEARTHQUEST_ASSETS.monsters.cc0TunnelKobold.path;
+  if (name.includes("wyvern"))
+    return HEARTHQUEST_ASSETS.monsters.cc0CliffWyvern.path;
+  if (name.includes("mummy"))
+    return HEARTHQUEST_ASSETS.monsters.cc0TombMummy.path;
+  if (name.includes("gargoyle"))
+    return HEARTHQUEST_ASSETS.monsters.cc0StoneGargoyle.path;
+  if (name.includes("minotaur"))
+    return HEARTHQUEST_ASSETS.monsters.giMinotaurLabyrinth.path;
+  if (name.includes("lich"))
+    return HEARTHQUEST_ASSETS.monsters.giLichKing.path;
+  if (name.includes("harpy"))
+    return HEARTHQUEST_ASSETS.monsters.giStormHarpy.path;
+  if (name.includes("hydra"))
+    return HEARTHQUEST_ASSETS.monsters.giSwampHydra.path;
+  if (name.includes("werewolf") || name.includes("lycan"))
+    return HEARTHQUEST_ASSETS.monsters.giLycanWerewolf.path;
+  if (name.includes("serpent") || name.includes("leviathan"))
+    return HEARTHQUEST_ASSETS.monsters.giLeviathanSerpent.path;
+  if (name.includes("imp"))
+    return HEARTHQUEST_ASSETS.monsters.giTricksterImp.path;
+  if (name.includes("golem"))
+    return HEARTHQUEST_ASSETS.monsters.giStoneGolem.path;
+  if (name.includes("vampire"))
+    return HEARTHQUEST_ASSETS.monsters.giVampireLord.path;
+  if (name.includes("red dragon") || name.includes("flame dragon") || name.includes("ancient dragon") || name.includes("wyrm"))
+    return HEARTHQUEST_ASSETS.monsters.giRedDragon.path;
+  if (name.includes("bugbear") || name.includes("troll"))
     return HEARTHQUEST_ASSETS.monsters.bugbearBrute.path;
   if (name.includes("bandit") || name.includes("pirate") || name.includes("thug"))
     return HEARTHQUEST_ASSETS.monsters.banditCaptain.path;
   if (name.includes("skeleton") || name.includes("undead"))
     return HEARTHQUEST_ASSETS.monsters.skeletonWarrior.path;
-  if (name.includes("animated armor") || name.includes("construct") || name.includes("golem") || name.includes("vanguard"))
+  if (name.includes("animated armor") || name.includes("construct") || name.includes("vanguard"))
     return HEARTHQUEST_ASSETS.monsters.animatedArmor.path;
   if (name.includes("squirrel") || name.includes("cogsworth") || name.includes("brass"))
     return HEARTHQUEST_ASSETS.monsters.brassSquirrel.path;
@@ -890,7 +1179,23 @@ export function resolveTrapAsset(trapDescription?: string): string {
  * Resolves a ground texture tile SVG path from a GroundTileTheme key or biome keyword.
  */
 export function resolveGroundTileAsset(themeOrCampaign?: string): string {
-  const norm = (themeOrCampaign || "").toUpperCase();
+  const raw = String(themeOrCampaign || "").trim();
+  if (raw.startsWith("CUSTOM:/custom-tiles/")) {
+    return raw.slice("CUSTOM:".length);
+  }
+  const norm = raw.toUpperCase();
+  if (norm === "CC0_MARBLE_HALL" || norm.includes("MARBLE")) {
+    return HEARTHQUEST_ASSETS.tiles.cc0MarbleHall.path;
+  }
+  if (norm === "CC0_ANCIENT_COBBLE" || norm.includes("ANCIENT_COBBLE")) {
+    return HEARTHQUEST_ASSETS.tiles.cc0AncientCobble.path;
+  }
+  if (norm === "CC0_OVERGROWN_LAIR" || norm.includes("LAIR") || norm.includes("OVERGROWN")) {
+    return HEARTHQUEST_ASSETS.tiles.cc0OvergrownLair.path;
+  }
+  if (norm === "CC0_CRYSTAL_CAVERN" || norm.includes("CRYSTAL_CAVERN")) {
+    return HEARTHQUEST_ASSETS.tiles.cc0CrystalCavern.path;
+  }
   if (norm === "WATER_RIVER" || norm.includes("WATER") || norm.includes("RIVER") || norm.includes("STREAM") || norm.includes("LAKE")) {
     return HEARTHQUEST_ASSETS.tiles.waterRiver.path;
   }

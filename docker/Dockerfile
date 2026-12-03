@@ -23,7 +23,7 @@ COPY apps/quest-admin/package.json ./apps/quest-admin/package.json
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --prefer-offline --no-audit || npm install --prefer-offline --no-audit
 
-COPY tsconfig.base.json version.json ./
+COPY tsconfig.base.json version.json ATTRIBUTION.md ./
 COPY packages ./packages
 COPY apps ./apps
 COPY scripts ./scripts

@@ -13,9 +13,9 @@ export interface BuildMetadata {
   badgeText: string;
 }
 
-export const APP_VERSION = "0.1.34";
-export const BUILD_NUMBER = 35;
-export const BUILD_UPDATED_AT = "2026-12-03T16:07:59.592Z";
+export const APP_VERSION = "0.1.35";
+export const BUILD_NUMBER = 36;
+export const BUILD_UPDATED_AT = "2026-12-03T17:16:02.800Z";
 
 export function getReleaseChannel(envChannel?: string): ReleaseChannel {
   const raw = (envChannel || process.env.HEARTHQUEST_CHANNEL || process.env.GIT_BRANCH || "dev")
