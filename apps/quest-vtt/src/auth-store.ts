@@ -57,6 +57,7 @@ function getAuthSecret(): string {
 
 let cachedAuthDb: DatabaseSync | null = null;
 let cachedAuthDbPath = "";
+let cachedAuthDbIno: number | bigint | null = null;
 
 export function closeAuthDbForTesting(): void {
   if (cachedAuthDb) {
@@ -67,13 +68,21 @@ export function closeAuthDbForTesting(): void {
     }
     cachedAuthDb = null;
     cachedAuthDbPath = "";
+    cachedAuthDbIno = null;
   }
 }
 
 function withAuthDb<T>(fn: (db: DatabaseSync) => T): T {
   const dbPath = getVttDatabasePath();
-  if (cachedAuthDb && cachedAuthDbPath === dbPath && fs.existsSync(dbPath)) {
-    return fn(cachedAuthDb);
+  if (cachedAuthDb && cachedAuthDbPath === dbPath) {
+    try {
+      const st = fs.statSync(dbPath);
+      if (cachedAuthDbIno !== null && st.ino === cachedAuthDbIno) {
+        return fn(cachedAuthDb);
+      }
+    } catch {
+      // File removed or replaced — reopen cleanly below
+    }
   }
   if (cachedAuthDb) {
     closeAuthDbForTesting();
@@ -155,6 +164,11 @@ function withAuthDb<T>(fn: (db: DatabaseSync) => T): T {
 
   cachedAuthDb = db;
   cachedAuthDbPath = dbPath;
+  try {
+    cachedAuthDbIno = fs.statSync(dbPath).ino;
+  } catch {
+    cachedAuthDbIno = null;
+  }
   return fn(db);
 }
 

@@ -78,6 +78,7 @@ function getLegacyRoomsJsonPath(): string {
 
 let cachedRoomDb: DatabaseSync | null = null;
 let cachedRoomDbPath = "";
+let cachedRoomDbIno: number | bigint | null = null;
 
 export function closeRoomDbForTesting(): void {
   if (cachedRoomDb) {
@@ -88,13 +89,21 @@ export function closeRoomDbForTesting(): void {
     }
     cachedRoomDb = null;
     cachedRoomDbPath = "";
+    cachedRoomDbIno = null;
   }
 }
 
 function withRoomDb<T>(fn: (db: DatabaseSync) => T): T {
   const dbPath = getVttDatabasePath();
-  if (cachedRoomDb && cachedRoomDbPath === dbPath && fs.existsSync(dbPath)) {
-    return fn(cachedRoomDb);
+  if (cachedRoomDb && cachedRoomDbPath === dbPath) {
+    try {
+      const st = fs.statSync(dbPath);
+      if (cachedRoomDbIno !== null && st.ino === cachedRoomDbIno) {
+        return fn(cachedRoomDb);
+      }
+    } catch {
+      // File removed or replaced — reopen cleanly below
+    }
   }
   if (cachedRoomDb) {
     closeRoomDbForTesting();
@@ -149,6 +158,11 @@ function withRoomDb<T>(fn: (db: DatabaseSync) => T): T {
 
   cachedRoomDb = db;
   cachedRoomDbPath = dbPath;
+  try {
+    cachedRoomDbIno = fs.statSync(dbPath).ino;
+  } catch {
+    cachedRoomDbIno = null;
+  }
   return fn(db);
 }
 

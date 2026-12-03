@@ -21,7 +21,7 @@ COPY apps/quest-ai-bridge/package.json ./apps/quest-ai-bridge/package.json
 COPY apps/quest-vtt/package.json ./apps/quest-vtt/package.json
 COPY apps/quest-admin/package.json ./apps/quest-admin/package.json
 RUN --mount=type=cache,target=/root/.npm \
-    npm ci --prefer-offline --no-audit
+    npm ci --prefer-offline --no-audit || npm install --prefer-offline --no-audit
 
 COPY tsconfig.base.json version.json ./
 COPY packages ./packages

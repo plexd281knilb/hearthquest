@@ -125,6 +125,7 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
 
 let cachedDb: DatabaseSync | null = null;
 let cachedDbPath = "";
+let cachedDbIno: number | bigint | null = null;
 
 function getLicenseSigningSecret(): string {
   return getOrCreateRuntimeSecret("signing", [
@@ -144,7 +145,14 @@ export function getAdminDatabasePath(): string {
 function getDb(): DatabaseSync {
   const targetPath = getAdminDatabasePath();
   if (cachedDb && cachedDbPath === targetPath) {
-    return cachedDb;
+    try {
+      const st = fs.statSync(targetPath);
+      if (cachedDbIno !== null && st.ino === cachedDbIno) {
+        return cachedDb;
+      }
+    } catch {
+      // File removed or replaced — reopen cleanly below
+    }
   }
   if (cachedDb) {
     try {
@@ -152,6 +160,9 @@ function getDb(): DatabaseSync {
     } catch {
       // Ignore close error
     }
+    cachedDb = null;
+    cachedDbPath = "";
+    cachedDbIno = null;
   }
   const dir = path.dirname(targetPath);
   if (!fs.existsSync(dir)) {
@@ -235,6 +246,11 @@ function getDb(): DatabaseSync {
 
   cachedDb = db;
   cachedDbPath = targetPath;
+  try {
+    cachedDbIno = fs.statSync(targetPath).ino;
+  } catch {
+    cachedDbIno = null;
+  }
   ensureSeedData(db);
   return db;
 }
@@ -318,26 +334,8 @@ function ensureSeedData(db: DatabaseSync): void {
 }
 
 export function resetAdminStoreForTesting(): void {
-  if (cachedDb) {
-    try {
-      cachedDb.close();
-    } catch {
-      // Ignore close error
-    }
-    cachedDb = null;
-    cachedDbPath = "";
-  }
-  const targetPath = getAdminDatabasePath();
-  for (const ext of ["", "-wal", "-shm"]) {
-    const p = targetPath + ext;
-    if (fs.existsSync(p)) {
-      try {
-        fs.unlinkSync(p);
-      } catch {
-        // Windows keeps shared WAL file locked when singleton readers/writers stay open; clear tables below
-      }
-    }
-  }
+  // Never unlink the SQLite file while sibling stores (quest-vtt room-store/auth-store) hold open
+  // WAL file descriptors, or POSIX/Linux will split readers/writers onto orphaned inodes.
   const db = getDb();
   for (const table of [
     "households",

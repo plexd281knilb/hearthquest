@@ -35,6 +35,6 @@ HearthQuest connects three roles via real-time SSE (`/api/room/stream`):
 
 ## 4. Build Currency Stamp
 <!-- HEARTHQUEST_SKILL_BUILD_STAMP:START -->
-- **Last Verified Build**: `v0.1.32` (Build `#33`)
-- **Updated At**: `2026-12-03T14:55:42.848Z`
+- **Last Verified Build**: `v0.1.33` (Build `#34`)
+- **Updated At**: `2026-12-03T15:03:36.999Z`
 <!-- HEARTHQUEST_SKILL_BUILD_STAMP:END -->
