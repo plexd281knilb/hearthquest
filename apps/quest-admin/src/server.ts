@@ -5,11 +5,14 @@ import path from "node:path";
 import { URL } from "node:url";
 import { probeRtx3080Health } from "@hearthquest/quest-ai-bridge";
 import {
+  applyStandardSecurityHeaders,
+  buildSecureCookie,
   checkHearthQuestRateLimit,
   constantTimeEquals,
   escapeHtml,
   getBuildMetadata,
   getOrCreateRuntimeSecret,
+  isHttpsRequest,
   isSafeServiceProbeUrl,
   safeParseRequestUrl,
 } from "@hearthquest/shared-types";
@@ -127,11 +130,13 @@ function isOperatorAuthorized(req: http.IncomingMessage, bodyPin?: string): bool
   return isValidAdminSessionCookie(req);
 }
 
-function setAdminSessionCookieHeader(res: http.ServerResponse): void {
-  const val = encodeURIComponent(createSignedAdminCookieValue());
+function setAdminSessionCookieHeader(res: http.ServerResponse, req?: http.IncomingMessage): void {
   res.setHeader(
     "Set-Cookie",
-    `${ADMIN_SESSION_COOKIE}=${val}; HttpOnly; SameSite=Lax; Path=/; Max-Age=28800`
+    buildSecureCookie(ADMIN_SESSION_COOKIE, createSignedAdminCookieValue(), {
+      maxAge: 28800,
+      secure: req ? isHttpsRequest(req.headers) : false,
+    })
   );
 }
 
@@ -901,6 +906,7 @@ async function readJsonBody(req: http.IncomingMessage, maxBytes = 2_097_152): Pr
 }
 
 const server = http.createServer(async (req, res) => {
+  applyStandardSecurityHeaders(res);
   const parsedUrl = safeParseRequestUrl(req.url, req.headers.host, PORT);
   const pathname = parsedUrl.pathname;
   const clientIp = req.socket?.remoteAddress || "local";
@@ -1087,7 +1093,7 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ ok: false, error: "Valid Operator PIN required" }));
       return;
     }
-    setAdminSessionCookieHeader(res);
+    setAdminSessionCookieHeader(res, req);
     res.writeHead(200, {
       "Content-Type": "application/json",
       "Cache-Control": "private, no-store",
@@ -1114,7 +1120,7 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ ok: false, error: "Invalid Operator PIN" }));
       return;
     }
-    setAdminSessionCookieHeader(res);
+    setAdminSessionCookieHeader(res, req);
     const created = registerLoreEntry({
       entryType: body.entryType || "CAMPAIGN_ARC",
       title: body.title || "Untitled Plot",
@@ -1213,7 +1219,7 @@ const server = http.createServer(async (req, res) => {
         trackingNumber: body.trackingNumber,
         adminPin: pinCandidate,
       });
-      setAdminSessionCookieHeader(res);
+      setAdminSessionCookieHeader(res, req);
       res.writeHead(200, {
         "Content-Type": "application/json",
         "Cache-Control": "private, no-store",

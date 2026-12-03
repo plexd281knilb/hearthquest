@@ -55,14 +55,34 @@ function getAuthSecret(): string {
   ]);
 }
 
+let cachedAuthDb: DatabaseSync | null = null;
+let cachedAuthDbPath = "";
+
+export function closeAuthDbForTesting(): void {
+  if (cachedAuthDb) {
+    try {
+      cachedAuthDb.close();
+    } catch {
+      // Ignore close error
+    }
+    cachedAuthDb = null;
+    cachedAuthDbPath = "";
+  }
+}
+
 function withAuthDb<T>(fn: (db: DatabaseSync) => T): T {
   const dbPath = getVttDatabasePath();
+  if (cachedAuthDb && cachedAuthDbPath === dbPath && fs.existsSync(dbPath)) {
+    return fn(cachedAuthDb);
+  }
+  if (cachedAuthDb) {
+    closeAuthDbForTesting();
+  }
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   const db = new DatabaseSync(dbPath);
-  try {
-    db.exec("PRAGMA journal_mode = WAL;");
-    db.exec("PRAGMA busy_timeout = 5000;");
-    db.exec(`
+  db.exec("PRAGMA journal_mode = WAL;");
+  db.exec("PRAGMA busy_timeout = 5000;");
+  db.exec(`
       CREATE TABLE IF NOT EXISTS vtt_accounts (
         id TEXT PRIMARY KEY,
         family_name TEXT NOT NULL,
@@ -98,48 +118,44 @@ function withAuthDb<T>(fn: (db: DatabaseSync) => T): T {
       );
     `);
 
-    // Safe additive schema migration for pre-existing vtt_accounts DB files
-    const cols = db
-      .prepare("PRAGMA table_info(vtt_accounts)")
-      .all() as Array<{ name: string }>;
-    if (!cols.some((c) => c.name === "preferred_rules_tier")) {
-      db.exec("ALTER TABLE vtt_accounts ADD COLUMN preferred_rules_tier TEXT NOT NULL DEFAULT 'STORYBOOK_D6';");
-    }
-    if (!cols.some((c) => c.name === "preferred_age_group")) {
-      db.exec("ALTER TABLE vtt_accounts ADD COLUMN preferred_age_group TEXT NOT NULL DEFAULT 'AGES_8_10';");
-    }
-    let addedRoleColumn = false;
-    if (!cols.some((c) => c.name === "role")) {
-      db.exec("ALTER TABLE vtt_accounts ADD COLUMN role TEXT NOT NULL DEFAULT 'USER';");
-      addedRoleColumn = true;
-    }
-    if (!cols.some((c) => c.name === "auth_provider")) {
-      db.exec("ALTER TABLE vtt_accounts ADD COLUMN auth_provider TEXT NOT NULL DEFAULT 'LOCAL';");
-    }
-    if (!cols.some((c) => c.name === "google_sub")) {
-      db.exec("ALTER TABLE vtt_accounts ADD COLUMN google_sub TEXT;");
-    }
-    if (!cols.some((c) => c.name === "avatar_url")) {
-      db.exec("ALTER TABLE vtt_accounts ADD COLUMN avatar_url TEXT;");
-    }
-    if (addedRoleColumn) {
-      const adminExists = db
-        .prepare("SELECT COUNT(*) AS cnt FROM vtt_accounts WHERE role = 'ADMIN'")
-        .get() as { cnt: number };
-      if (Number(adminExists?.cnt || 0) === 0) {
-        db.exec(
-          "UPDATE vtt_accounts SET role = 'ADMIN' WHERE id = (SELECT id FROM vtt_accounts ORDER BY created_at ASC LIMIT 1);"
-        );
-      }
-    }
-    return fn(db);
-  } finally {
-    try {
-      db.close();
-    } catch {
-      // Ignore close error
+  // Safe additive schema migration for pre-existing vtt_accounts DB files
+  const cols = db
+    .prepare("PRAGMA table_info(vtt_accounts)")
+    .all() as Array<{ name: string }>;
+  if (!cols.some((c) => c.name === "preferred_rules_tier")) {
+    db.exec("ALTER TABLE vtt_accounts ADD COLUMN preferred_rules_tier TEXT NOT NULL DEFAULT 'STORYBOOK_D6';");
+  }
+  if (!cols.some((c) => c.name === "preferred_age_group")) {
+    db.exec("ALTER TABLE vtt_accounts ADD COLUMN preferred_age_group TEXT NOT NULL DEFAULT 'AGES_8_10';");
+  }
+  let addedRoleColumn = false;
+  if (!cols.some((c) => c.name === "role")) {
+    db.exec("ALTER TABLE vtt_accounts ADD COLUMN role TEXT NOT NULL DEFAULT 'USER';");
+    addedRoleColumn = true;
+  }
+  if (!cols.some((c) => c.name === "auth_provider")) {
+    db.exec("ALTER TABLE vtt_accounts ADD COLUMN auth_provider TEXT NOT NULL DEFAULT 'LOCAL';");
+  }
+  if (!cols.some((c) => c.name === "google_sub")) {
+    db.exec("ALTER TABLE vtt_accounts ADD COLUMN google_sub TEXT;");
+  }
+  if (!cols.some((c) => c.name === "avatar_url")) {
+    db.exec("ALTER TABLE vtt_accounts ADD COLUMN avatar_url TEXT;");
+  }
+  if (addedRoleColumn) {
+    const adminExists = db
+      .prepare("SELECT COUNT(*) AS cnt FROM vtt_accounts WHERE role = 'ADMIN'")
+      .get() as { cnt: number };
+    if (Number(adminExists?.cnt || 0) === 0) {
+      db.exec(
+        "UPDATE vtt_accounts SET role = 'ADMIN' WHERE id = (SELECT id FROM vtt_accounts ORDER BY created_at ASC LIMIT 1);"
+      );
     }
   }
+
+  cachedAuthDb = db;
+  cachedAuthDbPath = dbPath;
+  return fn(db);
 }
 
 function hashPasswordScrypt(password: string): string {

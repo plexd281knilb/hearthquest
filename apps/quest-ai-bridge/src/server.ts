@@ -1,14 +1,56 @@
 import http from "node:http";
-import { getBuildMetadata } from "@hearthquest/shared-types";
+import {
+  applyStandardSecurityHeaders,
+  checkHearthQuestRateLimit,
+  constantTimeEquals,
+  getBuildMetadata,
+  getOrCreateAiBridgeSecret,
+} from "@hearthquest/shared-types";
 import { createStarterFamilySession } from "@hearthquest/srd-rules";
 import { generateGmCoPilotWhisper, probeRtx3080Health } from "./index";
 
 const PORT = Number(process.env.PORT_AI || process.env.PORT || 8000);
 
+function getAllowedCorsOrigins(): Set<string> {
+  const defaults = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:3001",
+    "http://127.0.0.1:3001",
+  ];
+  const extra = (process.env.HEARTHQUEST_AI_ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return new Set([...defaults, ...extra]);
+}
+
+function isLoopbackIp(rawIp: string): boolean {
+  return rawIp === "127.0.0.1" || rawIp === "::1" || rawIp === "::ffff:127.0.0.1";
+}
+
+function extractAiBridgeToken(req: http.IncomingMessage): string {
+  const authHeader = String(req.headers.authorization || "");
+  if (authHeader.startsWith("Bearer ")) {
+    return authHeader.slice("Bearer ".length).trim();
+  }
+  const tokenHeader = req.headers["x-hearthquest-ai-token"];
+  return typeof tokenHeader === "string" ? tokenHeader.trim() : "";
+}
+
 const server = http.createServer(async (req, res) => {
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  applyStandardSecurityHeaders(res);
+
+  const requestOrigin = typeof req.headers.origin === "string" ? req.headers.origin.trim() : "";
+  if (requestOrigin && getAllowedCorsOrigins().has(requestOrigin)) {
+    res.setHeader("Access-Control-Allow-Origin", requestOrigin);
+    res.setHeader("Vary", "Origin");
+  }
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Authorization, X-HearthQuest-AI-Token"
+  );
 
   if (req.method === "OPTIONS") {
     res.writeHead(204);
@@ -31,6 +73,24 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (req.url === "/api/copilot/whisper" && req.method === "POST") {
+    const clientIp = req.socket?.remoteAddress || "local";
+    if (!checkHearthQuestRateLimit("ai_whisper", clientIp, 30, 60_000)) {
+      res.writeHead(429, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: false, error: "Too many AI Co-Pilot requests" }));
+      return;
+    }
+    const requireAuth =
+      !isLoopbackIp(clientIp) ||
+      process.env.HEARTHQUEST_AI_REQUIRE_AUTH === "true" ||
+      Boolean((process.env.HEARTHQUEST_AI_BRIDGE_TOKEN || "").trim());
+    if (requireAuth) {
+      const providedToken = extractAiBridgeToken(req);
+      if (!providedToken || !constantTimeEquals(providedToken, getOrCreateAiBridgeSecret())) {
+        res.writeHead(401, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: false, error: "Unauthorized AI Bridge request" }));
+        return;
+      }
+    }
     let body = "";
     let totalBytes = 0;
     let aborted = false;

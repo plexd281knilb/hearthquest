@@ -19,9 +19,9 @@ HearthQuest makes tabletop roleplaying accessible, fast, and fun for busy famili
 ---
 
 ## 🏗️ Architecture & Containers
-- `quest-vtt`: Real-time interactive tabletop canvas (Next.js, Pixi.js, WebSockets, Howler.js).
-- `quest-admin`: Account portal, guides CMS, Stripe subscription billing, and print fulfillment.
-- `quest-ai-bridge`: Local inference engine (RTX 3080 via Ollama/vLLM) with automatic Gemini 2.0 cloud failover.
+- `quest-vtt`: Real-time interactive tabletop canvas (`node:http`, `node:sqlite`, Server-Sent Events, HTML5 Canvas, procedural Web Audio, and 3-tier neural TTS with encrypted settings cache).
+- `quest-admin`: Account portal, family guides, storefront, Stripe webhooks, and physical Print-on-Demand kit fulfillment (`node:http` + `node:sqlite`).
+- `quest-ai-bridge`: Local inference engine (RTX 3080 via Ollama/vLLM) with automatic Gemini 2.0 Flash cloud failover and deterministic family GM fallback.
 
 ---
 

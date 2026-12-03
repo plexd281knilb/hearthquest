@@ -83,8 +83,12 @@ export async function generateGmCoPilotWhisper(params: {
   question: string;
   session: RoomSessionState;
   ollamaUrl?: string;
+  geminiApiKey?: string;
+  geminiModel?: string;
+  fetchImpl?: typeof fetch;
 }): Promise<AiCoPilotWhisper> {
   const { question, session, ollamaUrl } = params;
+  const f = params.fetchImpl || globalThis.fetch;
   const start = Date.now();
   const rating: ContentRating = session.contentRating;
   const tier: RulesTier = session.rulesTier;
@@ -103,6 +107,8 @@ export async function generateGmCoPilotWhisper(params: {
       ? "Ask for a d20 check (DC 10). Grant Advantage (roll two d20s, pick highest) for creative teamwork!"
       : "Call for a standard 5e Ability Check (DC 12) with proficiency bonus applied.";
 
+  const gmPrompt = `You are HearthQuest AI GM Co-Pilot. Content Rating: ${rating}. Rules Tier: ${tier}. GM asks: "${question}". Reply with a short, warm 2-sentence narration for kids.`;
+
   // 1. Attempt Local RTX 3080 Inference if online
   let host = String(ollamaUrl || process.env.OLLAMA_HOST || "http://127.0.0.1:11434").trim();
   while (host.endsWith("/")) host = host.slice(0, -1);
@@ -112,13 +118,13 @@ export async function generateGmCoPilotWhisper(params: {
     }
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 900);
-    const res = await fetch(`${host}/api/generate`, {
+    const res = await f(`${host}/api/generate`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model: process.env.OLLAMA_MODEL || "qwen2.5:14b-instruct",
         stream: false,
-        prompt: `You are HearthQuest AI GM Co-Pilot. Content Rating: ${rating}. Rules Tier: ${tier}. GM asks: "${question}". Reply with a short, warm 2-sentence narration for kids.`,
+        prompt: gmPrompt,
       }),
       signal: controller.signal,
     });
@@ -129,7 +135,7 @@ export async function generateGmCoPilotWhisper(params: {
       if (data.response) {
         const cleanText = enforceAgeTieredGuardrails(data.response.trim(), rating);
         return {
-          id: `whisper_${Date.now()}`,
+          id: secureRandomId("whisper"),
           sourceEngine: "RTX_3080_LOCAL_OLLAMA",
           latencyMs: Date.now() - start,
           contentRating: rating,
@@ -148,10 +154,60 @@ export async function generateGmCoPilotWhisper(params: {
       }
     }
   } catch {
-    // Proceed to deterministic / cloud fallback
+    // Proceed to cloud / deterministic fallback
   }
 
-  // 2. Deterministic Zero-Latency Family GM Co-Pilot Engine
+  // 2. Attempt Gemini Cloud Failover if GEMINI_API_KEY is configured
+  const geminiApiKey = String(params.geminiApiKey ?? process.env.GEMINI_API_KEY ?? "").trim();
+  if (geminiApiKey) {
+    try {
+      const geminiModel = String(
+        params.geminiModel || process.env.GEMINI_MODEL || "gemini-2.0-flash"
+      ).trim();
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        geminiModel
+      )}:generateContent?key=${encodeURIComponent(geminiApiKey)}`;
+      const res = await f(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: gmPrompt }] }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 220 },
+        }),
+        signal: AbortSignal.timeout(4500),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as {
+          candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+        };
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        if (rawText.trim()) {
+          const cleanText = enforceAgeTieredGuardrails(rawText.trim(), rating);
+          return {
+            id: secureRandomId("whisper"),
+            sourceEngine: "GEMINI_CLOUD_FAILOVER",
+            latencyMs: Date.now() - start,
+            contentRating: rating,
+            readAloudOptions: {
+              cozySilly: cleanText,
+              actionHeroic: cleanText,
+              mysteryAtmospheric: cleanText,
+            },
+            ruleGuidance: `${checkRecommendation} (${balance.gmAdvice})`,
+            failForwardIdea: enforceAgeTieredGuardrails(
+              "Even on a low roll, let the idea partially succeed with a funny twist that keeps the story moving forward!",
+              rating
+            ),
+            spotlightSuggestion: needsSpotlight?.suggestedSpotlightHook,
+          };
+        }
+      }
+    } catch {
+      // Proceed cleanly to deterministic engine
+    }
+  }
+
+  // 3. Deterministic Zero-Latency Family GM Co-Pilot Engine
   const cleanQ = question.trim() || "What happens next in this room?";
   const cozyRaw = `As you try "${cleanQ}", a puff of cinnamon-scented magic swirls around your boots! The nearby goblin gasps in amazement, dropping his wooden spoon with a clatter!`;
   const actionRaw = `With bold determination, you attempt "${cleanQ}"! Sparks of heroic energy ripple across the flagstones as the chamber reacts to your daring move!`;

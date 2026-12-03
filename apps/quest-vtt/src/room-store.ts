@@ -76,14 +76,34 @@ function getLegacyRoomsJsonPath(): string {
   return path.join(dataDir, "rooms.json");
 }
 
+let cachedRoomDb: DatabaseSync | null = null;
+let cachedRoomDbPath = "";
+
+export function closeRoomDbForTesting(): void {
+  if (cachedRoomDb) {
+    try {
+      cachedRoomDb.close();
+    } catch {
+      // Ignore close error
+    }
+    cachedRoomDb = null;
+    cachedRoomDbPath = "";
+  }
+}
+
 function withRoomDb<T>(fn: (db: DatabaseSync) => T): T {
   const dbPath = getVttDatabasePath();
+  if (cachedRoomDb && cachedRoomDbPath === dbPath && fs.existsSync(dbPath)) {
+    return fn(cachedRoomDb);
+  }
+  if (cachedRoomDb) {
+    closeRoomDbForTesting();
+  }
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   const db = new DatabaseSync(dbPath);
-  try {
-    db.exec("PRAGMA journal_mode = WAL;");
-    db.exec("PRAGMA busy_timeout = 5000;");
-    db.exec(`
+  db.exec("PRAGMA journal_mode = WAL;");
+  db.exec("PRAGMA busy_timeout = 5000;");
+  db.exec(`
       CREATE TABLE IF NOT EXISTS rooms (
         room_code TEXT PRIMARY KEY,
         state_json TEXT NOT NULL,
@@ -105,36 +125,31 @@ function withRoomDb<T>(fn: (db: DatabaseSync) => T): T {
       );
     `);
 
-    const seedStmt = db.prepare(
-      `INSERT OR IGNORE INTO lore_registry (
+  const seedStmt = db.prepare(
+    `INSERT OR IGNORE INTO lore_registry (
         id, entry_type, title, slug, biome, plot_premise, main_antagonist,
         key_locations_json, level_range, room_code, created_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  );
+  for (const seed of buildCoreCampaignLoreSeeds()) {
+    seedStmt.run(
+      seed.id,
+      seed.entryType,
+      seed.title,
+      seed.slug,
+      seed.biome,
+      seed.plotPremise,
+      seed.mainAntagonist,
+      JSON.stringify(seed.keyLocations),
+      seed.levelRange,
+      seed.roomCode || null,
+      seed.createdAt
     );
-    for (const seed of buildCoreCampaignLoreSeeds()) {
-      seedStmt.run(
-        seed.id,
-        seed.entryType,
-        seed.title,
-        seed.slug,
-        seed.biome,
-        seed.plotPremise,
-        seed.mainAntagonist,
-        JSON.stringify(seed.keyLocations),
-        seed.levelRange,
-        seed.roomCode || null,
-        seed.createdAt
-      );
-    }
-
-    return fn(db);
-  } finally {
-    try {
-      db.close();
-    } catch {
-      // Ignore close error
-    }
   }
+
+  cachedRoomDb = db;
+  cachedRoomDbPath = dbPath;
+  return fn(db);
 }
 
 export function resetRoomsForTesting(): void {

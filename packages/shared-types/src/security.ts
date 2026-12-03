@@ -52,7 +52,7 @@ const SAFE_HOST_RE = /^(?:[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*|\[[0-9a-fA-F:]+\])(?
 const cachedRuntimeSecrets = new Map<string, string>();
 
 export function getOrCreateRuntimeSecret(
-  secretName: "signing" | "webhook" | "admin_pin",
+  secretName: "signing" | "webhook" | "admin_pin" | "ai_bridge",
   envKeys: string[]
 ): string {
   for (const key of envKeys) {
@@ -240,4 +240,91 @@ export function checkHearthQuestRateLimit(
   existing.push(now);
   rateBuckets.set(composite, existing);
   return true;
+}
+
+export function getOrCreateAiBridgeSecret(): string {
+  return getOrCreateRuntimeSecret("ai_bridge", [
+    "HEARTHQUEST_AI_BRIDGE_TOKEN",
+    "HEARTHQUEST_LICENSE_SECRET",
+  ]);
+}
+
+function getSecretEncryptionKey(): Buffer {
+  const baseSecret = getOrCreateRuntimeSecret("signing", [
+    "HEARTHQUEST_LICENSE_SECRET",
+    "STRIPE_WEBHOOK_SECRET",
+  ]);
+  return crypto.createHash("sha256").update(`${baseSecret}:secret-at-rest-v1`).digest();
+}
+
+export function encryptSecretAtRest(plaintext: string): string {
+  const raw = String(plaintext || "").trim();
+  if (!raw) return "";
+  if (raw.startsWith("enc:v1:")) return raw;
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", getSecretEncryptionKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(raw, "utf8"), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return `enc:v1:${iv.toString("base64url")}.${tag.toString("base64url")}.${encrypted.toString("base64url")}`;
+}
+
+export function decryptSecretAtRest(stored: string): string {
+  const raw = String(stored || "").trim();
+  if (!raw) return "";
+  if (!raw.startsWith("enc:v1:")) return raw;
+  try {
+    const parts = raw.slice("enc:v1:".length).split(".");
+    if (parts.length !== 3) return "";
+    const iv = Buffer.from(parts[0], "base64url");
+    const tag = Buffer.from(parts[1], "base64url");
+    const payload = Buffer.from(parts[2], "base64url");
+    const decipher = crypto.createDecipheriv("aes-256-gcm", getSecretEncryptionKey(), iv);
+    decipher.setAuthTag(tag);
+    return Buffer.concat([decipher.update(payload), decipher.final()]).toString("utf8");
+  } catch {
+    return "";
+  }
+}
+
+export function applyStandardSecurityHeaders(res: {
+  setHeader(name: string, value: string): unknown;
+}): void {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), geolocation=(), payment=()");
+}
+
+export function isHttpsRequest(headers: Record<string, string | string[] | undefined>): boolean {
+  const rawProto = headers["x-forwarded-proto"];
+  const firstProto = String(Array.isArray(rawProto) ? rawProto[0] : rawProto || "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+  if (firstProto === "https") return true;
+  const publicUrl = (process.env.HEARTHQUEST_PUBLIC_URL || "").trim().toLowerCase();
+  return publicUrl.startsWith("https://");
+}
+
+export function buildSecureCookie(
+  name: string,
+  value: string,
+  opts: {
+    maxAge: number;
+    httpOnly?: boolean;
+    sameSite?: "Lax" | "Strict" | "None";
+    path?: string;
+    secure?: boolean;
+  }
+): string {
+  const encodedVal = value === "" ? "" : encodeURIComponent(value);
+  const parts = [
+    `${name}=${encodedVal}`,
+    `Path=${opts.path || "/"}`,
+    ...(opts.httpOnly !== false ? ["HttpOnly"] : []),
+    `SameSite=${opts.sameSite || "Lax"}`,
+    `Max-Age=${opts.maxAge}`,
+    ...(opts.secure ? ["Secure"] : []),
+  ];
+  return parts.join("; ");
 }

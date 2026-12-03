@@ -334,11 +334,28 @@ export function resetAdminStoreForTesting(): void {
       try {
         fs.unlinkSync(p);
       } catch {
-        // Ignore cleanup race
+        // Windows keeps shared WAL file locked when singleton readers/writers stay open; clear tables below
       }
     }
   }
-  getDb();
+  const db = getDb();
+  for (const table of [
+    "households",
+    "orders",
+    "processed_webhooks",
+    "store_carts",
+    "lore_registry",
+    "promo_codes",
+    "vtt_accounts",
+    "rooms",
+  ]) {
+    try {
+      db.exec(`DELETE FROM ${table};`);
+    } catch {
+      // Ignore tables not yet created in this DB file
+    }
+  }
+  ensureSeedData(db);
 }
 
 export function listLoreRegistry(): LoreRegistryEntry[] {

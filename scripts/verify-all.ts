@@ -7,6 +7,7 @@ import {
   generateGmCoPilotWhisper,
   probeRtx3080Health,
 } from "../apps/quest-ai-bridge/src/index";
+import { server as aiBridgeServer } from "../apps/quest-ai-bridge/src/server";
 import {
   advanceFulfillmentOrder,
   attemptAdvanceTrialToEncounter2,
@@ -38,6 +39,7 @@ import {
 } from "../apps/quest-admin/src/server";
 import {
   addCustomHeroToRoom,
+  closeRoomDbForTesting,
   advanceRoomStoryNode,
   attemptInteractDoor,
   attemptMoveRoomToken,
@@ -73,6 +75,7 @@ import {
 } from "../apps/quest-vtt/src/room-store";
 import {
   activateLicenseOnVttAccount,
+  closeAuthDbForTesting,
   ensureAccountSessionRoom,
   evaluateVttSessionProgressionGate,
   getVttAccountByToken,
@@ -99,9 +102,12 @@ import { redactRoomForPlayer, server as vttServer } from "../apps/quest-vtt/src/
 import {
   clearTtsAudioCache,
   getPublicTtsConfig,
+  getTtsSettings,
+  parseTtsSettingsFromDisk,
   probeLocalTtsHealth,
   resetTtsStateForTesting,
   saveTtsSettings,
+  serializeTtsSettingsForDisk,
   synthesizeSpeechWithFallback,
 } from "../apps/quest-vtt/src/tts-engine";
 import { renderVttAppHtml, renderVttLoginGateHtml } from "../apps/quest-vtt/src/ui-template";
@@ -109,7 +115,10 @@ import {
   APP_VERSION,
   BUILD_NUMBER,
   canonicalizeIdentifier,
+  decryptSecretAtRest,
+  encryptSecretAtRest,
   getBuildMetadata,
+  getOrCreateAiBridgeSecret,
   getSafeRequestOrigin,
   HEARTHQUEST_ASSETS,
   isSafeServiceProbeUrl,
@@ -1779,6 +1788,8 @@ async function runVerification() {
       "Each Google user must get their own private isolated room"
     );
   } finally {
+    closeAuthDbForTesting();
+    closeRoomDbForTesting();
     if (prevTestDb) {
       process.env.HEARTHQUEST_TEST_DB_PATH = prevTestDb;
     } else {
@@ -3071,8 +3082,176 @@ async function runVerification() {
 
   console.log("✅ PASSED");
 
+  // Suite 36: Phase 1 & 2 Security Headers, Secure Cookies, Encrypted TTS Keys, Gemini Failover & Docker/CI Hygiene
+  process.stdout.write("[Test 36/36] Security Headers, Encrypted TTS Keys, Gemini Failover & Docker/CI... ");
+  const nodeFsMod = await import("node:fs");
+  const nodePathMod = await import("node:path");
+  const repoRoot = nodePathMod.resolve(__dirname, "..");
+
+  // 1) AES-256-GCM at-rest secret encryption + legacy plaintext compatibility + TTS disk serialization
+  const rawApiKey = "sk-test-hearthquest-secret-1234";
+  const cipherText = encryptSecretAtRest(rawApiKey);
+  assert.ok(cipherText.startsWith("enc:v1:"), "Encrypted secret must use enc:v1 prefix");
+  assert.ok(!cipherText.includes(rawApiKey), "Ciphertext must not expose plaintext API key");
+  assert.strictEqual(decryptSecretAtRest(cipherText), rawApiKey, "Encrypted secret must decrypt cleanly");
+  assert.strictEqual(decryptSecretAtRest("legacy-plaintext-key"), "legacy-plaintext-key", "Legacy plaintext must still decode");
+  assert.strictEqual(decryptSecretAtRest("enc:v1:invalid.tampered.data"), "", "Tampered ciphertext must fail closed");
+
+  resetTtsStateForTesting();
+  const savedTts = saveTtsSettings({ cloudProvider: "OPENAI", cloudApiKey: rawApiKey });
+  assert.strictEqual(getTtsSettings().cloudApiKey, rawApiKey);
+  const diskJson = serializeTtsSettingsForDisk(savedTts);
+  assert.ok(!diskJson.includes(rawApiKey), "Serialized TTS config for disk must never contain plaintext cloudApiKey");
+  assert.ok(diskJson.includes("enc:v1:"), "Serialized TTS config must encrypt cloudApiKey");
+  assert.strictEqual(parseTtsSettingsFromDisk(diskJson).cloudApiKey, rawApiKey);
+  resetTtsStateForTesting();
+
+  // 2) Real Gemini Cloud Failover + error fallback to deterministic heuristic
+  const geminiRoom = getOrCreateRoom("DRGN");
+  const geminiWhisper = await generateGmCoPilotWhisper({
+    question: "Can we inspect the flour mill?",
+    session: geminiRoom,
+    ollamaUrl: "http://127.0.0.1:65530",
+    geminiApiKey: "test-gemini-key",
+    fetchImpl: (async (url: string | URL | Request) => {
+      const targetUrl = String(url);
+      if (targetUrl.includes("generativelanguage.googleapis.com")) {
+        return new Response(
+          JSON.stringify({
+            candidates: [
+              {
+                content: {
+                  parts: [
+                    { text: "Sparkles drift across the enchanted flour mill as friendly fireflies light your way! A bashful gnome waves from the loft." },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      throw new Error("Local Ollama offline");
+    }) as typeof fetch,
+  });
+  assert.strictEqual(geminiWhisper.sourceEngine, "GEMINI_CLOUD_FAILOVER");
+  assert.ok(geminiWhisper.readAloudOptions.cozySilly.includes("enchanted flour mill"));
+
+  const heuristicFallback = await generateGmCoPilotWhisper({
+    question: "Open the cellar hatch",
+    session: geminiRoom,
+    ollamaUrl: "http://127.0.0.1:65530",
+    geminiApiKey: "test-gemini-key",
+    fetchImpl: (async (url: string | URL | Request) => {
+      if (String(url).includes("generativelanguage.googleapis.com")) {
+        return new Response("upstream error", { status: 500 });
+      }
+      throw new Error("Local Ollama offline");
+    }) as typeof fetch,
+  });
+  assert.strictEqual(heuristicFallback.sourceEngine, "DETERMINISTIC_HEURISTIC");
+
+  // 3) AI Bridge CORS allowlist, auth token & security headers + VTT/Admin headers & Secure cookie behind HTTPS proxy
+  const httpRequestWithHeaders = (
+    srv: http.Server,
+    method: string,
+    reqPath: string,
+    headers: Record<string, string> = {},
+    bodyStr?: string
+  ): Promise<{ status: number; headers: http.IncomingHttpHeaders; body: string }> =>
+    new Promise((resP, rejP) => {
+      const addr = srv.address();
+      const port = typeof addr === "object" && addr ? addr.port : 3000;
+      const req = http.request(
+        { host: "127.0.0.1", port, path: reqPath, method, headers },
+        (resp) => {
+          let buf = "";
+          resp.on("data", (c) => (buf += c));
+          resp.on("end", () => resP({ status: resp.statusCode || 0, headers: resp.headers, body: buf }));
+        }
+      );
+      req.on("error", rejP);
+      if (bodyStr) req.write(bodyStr);
+      req.end();
+    });
+
+  const prevAiAuth = process.env.HEARTHQUEST_AI_REQUIRE_AUTH;
+  process.env.HEARTHQUEST_AI_REQUIRE_AUTH = "true";
+  try {
+    if (!aiBridgeServer.listening) {
+      await new Promise<void>((r) => aiBridgeServer.listen(0, "127.0.0.1", () => r()));
+    }
+    const aiEvilCors = await httpRequestWithHeaders(aiBridgeServer, "GET", "/api/health", {
+      Origin: "https://evil.example",
+    });
+    assert.strictEqual(aiEvilCors.status, 200);
+    assert.strictEqual(aiEvilCors.headers["access-control-allow-origin"], undefined, "Evil origin must not receive CORS allow header");
+    assert.strictEqual(aiEvilCors.headers["x-content-type-options"], "nosniff");
+    assert.strictEqual(aiEvilCors.headers["x-frame-options"], "SAMEORIGIN");
+
+    const aiUnauth = await httpRequestWithHeaders(
+      aiBridgeServer,
+      "POST",
+      "/api/copilot/whisper",
+      { "Content-Type": "application/json" },
+      JSON.stringify({ question: "Test whisper" })
+    );
+    assert.strictEqual(aiUnauth.status, 401, "AI Bridge must reject unauthenticated whisper when auth required");
+
+    const aiAuthed = await httpRequestWithHeaders(
+      aiBridgeServer,
+      "POST",
+      "/api/copilot/whisper",
+      {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${getOrCreateAiBridgeSecret()}`,
+      },
+      JSON.stringify({ question: "Test whisper" })
+    );
+    assert.strictEqual(aiAuthed.status, 200, "AI Bridge must accept valid Bearer token");
+  } finally {
+    if (prevAiAuth === undefined) delete process.env.HEARTHQUEST_AI_REQUIRE_AUTH;
+    else process.env.HEARTHQUEST_AI_REQUIRE_AUTH = prevAiAuth;
+    if (aiBridgeServer.listening) {
+      aiBridgeServer.closeAllConnections?.();
+      await new Promise<void>((r) => aiBridgeServer.close(() => r()));
+    }
+  }
+
+  const vttHealthHdrs = await httpRequestWithHeaders(vttServer, "GET", "/api/health");
+  assert.strictEqual(vttHealthHdrs.headers["x-content-type-options"], "nosniff");
+  assert.strictEqual(vttHealthHdrs.headers["x-frame-options"], "SAMEORIGIN");
+  assert.strictEqual(vttHealthHdrs.headers["referrer-policy"], "strict-origin-when-cross-origin");
+
+  const adminHttpsRes = await httpRequestWithHeaders(adminServer, "GET", "/api/admin/state", {
+    "x-admin-pin": process.env.HEARTHQUEST_ADMIN_PIN || "1234",
+    "x-forwarded-proto": "https",
+  });
+  assert.strictEqual(adminHttpsRes.status, 200);
+  assert.strictEqual(adminHttpsRes.headers["x-content-type-options"], "nosniff");
+  const adminSetCookie = String(adminHttpsRes.headers["set-cookie"] || "");
+  assert.ok(adminSetCookie.includes("; Secure"), "HTTPS proxy admin cookie must include Secure attribute");
+
+  // 4) Docker & CI build optimization checks
+  assert.ok(nodeFsMod.existsSync(nodePathMod.join(repoRoot, ".dockerignore")), ".dockerignore must exist");
+  const dockerText = nodeFsMod.readFileSync(nodePathMod.join(repoRoot, "docker", "Dockerfile"), "utf8");
+  assert.ok(dockerText.includes("node:24-alpine"), "Dockerfile must preserve Node 24 base image");
+  assert.ok(dockerText.includes("USER node"), "Dockerfile must run as non-root node user");
+  assert.ok(dockerText.includes("HEALTHCHECK"), "Dockerfile must declare HEALTHCHECK");
+  assert.ok(
+    dockerText.indexOf("npm ci") < dockerText.indexOf("COPY apps ./apps"),
+    "Dockerfile must install npm dependencies before copying application source"
+  );
+  const workflowText = nodeFsMod.readFileSync(
+    nodePathMod.join(repoRoot, ".github", "workflows", "docker-publish.yml"),
+    "utf8"
+  );
+  assert.ok(workflowText.includes("BASE_IMAGE=node:24-alpine"), "CI workflow must pass BASE_IMAGE=node:24-alpine");
+  assert.ok(workflowText.includes("scope=${{ github.ref_name }}"), "CI workflow must scope BuildKit cache by branch");
+  console.log("✅ PASSED");
+
   console.log("\n==========================================================");
-  console.log("   VERIFICATION SUMMARY: 35/35 SUITES PASSED (100% CLEAN) ");
+  console.log("   VERIFICATION SUMMARY: 36/36 SUITES PASSED (100% CLEAN) ");
   console.log("==========================================================");
   if (vttServer.listening) {
     vttServer.closeAllConnections?.();

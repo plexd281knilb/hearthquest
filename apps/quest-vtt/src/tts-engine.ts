@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { isSafeServiceProbeUrl } from "@hearthquest/shared-types";
+import { decryptSecretAtRest, encryptSecretAtRest, isSafeServiceProbeUrl } from "@hearthquest/shared-types";
 
 export type TtsPreferredMode = "AUTO" | "LOCAL_NEURAL" | "CLOUD_AI" | "BROWSER_NATURAL";
 export type TtsCloudProvider = "NONE" | "OPENAI" | "ELEVENLABS";
@@ -125,7 +125,27 @@ function createDefaultTtsSettings(): TtsSettings {
 }
 
 let inMemorySettings: TtsSettings | null = null;
+const MAX_MEMORY_AUDIO_CACHE_ENTRIES = 128;
+const MAX_MEMORY_AUDIO_CACHE_BYTES = 25 * 1024 * 1024;
+const MAX_SINGLE_CACHED_AUDIO_BYTES = 5 * 1024 * 1024;
 const inMemoryAudioCache = new Map<string, { buffer: Buffer; contentType: string }>();
+let inMemoryAudioCacheBytes = 0;
+
+export function serializeTtsSettingsForDisk(settings: TtsSettings): string {
+  const diskCopy: TtsSettings = {
+    ...settings,
+    cloudApiKey: settings.cloudApiKey ? encryptSecretAtRest(settings.cloudApiKey) : "",
+  };
+  return JSON.stringify(diskCopy, null, 2);
+}
+
+export function parseTtsSettingsFromDisk(rawJson: string): Partial<TtsSettings> {
+  const parsed = JSON.parse(rawJson) as Partial<TtsSettings>;
+  return {
+    ...parsed,
+    cloudApiKey: parsed.cloudApiKey ? decryptSecretAtRest(parsed.cloudApiKey) : "",
+  };
+}
 
 function loadTtsSettingsFromDisk(): TtsSettings {
   const base = createDefaultTtsSettings();
@@ -135,7 +155,7 @@ function loadTtsSettingsFromDisk(): TtsSettings {
   try {
     const file = getSettingsFilePath();
     if (fs.existsSync(file)) {
-      const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as Partial<TtsSettings>;
+      const parsed = parseTtsSettingsFromDisk(fs.readFileSync(file, "utf8"));
       return {
         ...base,
         ...parsed,
@@ -162,6 +182,7 @@ export function getTtsSettings(): TtsSettings {
 export function resetTtsStateForTesting(): void {
   inMemorySettings = createDefaultTtsSettings();
   inMemoryAudioCache.clear();
+  inMemoryAudioCacheBytes = 0;
 }
 
 export function saveTtsSettings(patch: Partial<TtsSettings> & { clearCloudKey?: boolean }): TtsSettings {
@@ -199,7 +220,10 @@ export function saveTtsSettings(patch: Partial<TtsSettings> & { clearCloudKey?: 
   inMemorySettings = next;
   if (process.env.NODE_ENV !== "test") {
     try {
-      fs.writeFileSync(getSettingsFilePath(), JSON.stringify(next, null, 2), "utf8");
+      fs.writeFileSync(getSettingsFilePath(), serializeTtsSettingsForDisk(next), {
+        encoding: "utf8",
+        mode: 0o600,
+      });
     } catch {
       // Non-fatal in read-only test containers
     }
@@ -264,6 +288,7 @@ export function getPublicTtsConfig(): PublicTtsConfig {
 export function clearTtsAudioCache(): number {
   let removed = inMemoryAudioCache.size;
   inMemoryAudioCache.clear();
+  inMemoryAudioCacheBytes = 0;
   if (process.env.NODE_ENV !== "test") {
     try {
       const dir = getTtsCacheDir();
@@ -290,7 +315,12 @@ function buildCacheKey(text: string, role: TtsSpeakerRole, speed: number, voiceH
 
 function readCachedAudio(key: string): { buffer: Buffer; contentType: string } | null {
   const mem = inMemoryAudioCache.get(key);
-  if (mem) return mem;
+  if (mem) {
+    // Refresh insertion order for true LRU eviction
+    inMemoryAudioCache.delete(key);
+    inMemoryAudioCache.set(key, mem);
+    return mem;
+  }
   if (process.env.NODE_ENV === "test") return null;
   const mp3Path = path.join(getTtsCacheDir(), `${key}.mp3`);
   if (fs.existsSync(mp3Path)) {
@@ -299,14 +329,29 @@ function readCachedAudio(key: string): { buffer: Buffer; contentType: string } |
   return null;
 }
 
-const MAX_MEMORY_AUDIO_CACHE_ENTRIES = 128;
-
 function writeCachedAudio(key: string, buffer: Buffer, contentType: string): void {
-  if (inMemoryAudioCache.size >= MAX_MEMORY_AUDIO_CACHE_ENTRIES) {
-    const oldestKey = inMemoryAudioCache.keys().next().value;
-    if (oldestKey) inMemoryAudioCache.delete(oldestKey);
+  if (buffer.length <= MAX_SINGLE_CACHED_AUDIO_BYTES) {
+    const existing = inMemoryAudioCache.get(key);
+    if (existing) {
+      inMemoryAudioCacheBytes -= existing.buffer.length;
+      inMemoryAudioCache.delete(key);
+    }
+    while (
+      inMemoryAudioCache.size > 0 &&
+      (inMemoryAudioCache.size >= MAX_MEMORY_AUDIO_CACHE_ENTRIES ||
+        inMemoryAudioCacheBytes + buffer.length > MAX_MEMORY_AUDIO_CACHE_BYTES)
+    ) {
+      const oldestKey = inMemoryAudioCache.keys().next().value;
+      if (!oldestKey) break;
+      const oldestVal = inMemoryAudioCache.get(oldestKey);
+      if (oldestVal) {
+        inMemoryAudioCacheBytes -= oldestVal.buffer.length;
+      }
+      inMemoryAudioCache.delete(oldestKey);
+    }
+    inMemoryAudioCache.set(key, { buffer, contentType });
+    inMemoryAudioCacheBytes += buffer.length;
   }
-  inMemoryAudioCache.set(key, { buffer, contentType });
   if (process.env.NODE_ENV === "test") return;
   try {
     fs.writeFileSync(path.join(getTtsCacheDir(), `${key}.mp3`), buffer);

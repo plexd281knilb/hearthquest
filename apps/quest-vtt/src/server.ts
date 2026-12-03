@@ -8,10 +8,13 @@ import {
   HEARTHQUEST_ASSETS,
   RoomSessionState,
   RulesTier,
+  applyStandardSecurityHeaders,
+  buildSecureCookie,
   canonicalizeIdentifier,
   checkHearthQuestRateLimit,
   getBuildMetadata,
   getSafeRequestOrigin,
+  isHttpsRequest,
   safeParseRequestUrl,
   sanitizeSvgContent,
 } from "@hearthquest/shared-types";
@@ -241,6 +244,8 @@ function readJsonBody(req: http.IncomingMessage, maxBytes = 2_097_152): Promise<
 }
 
 const server = http.createServer(async (req, res) => {
+  applyStandardSecurityHeaders(res);
+  const secureCookie = isHttpsRequest(req.headers);
   const parsedUrl = safeParseRequestUrl(req.url, req.headers.host, PORT);
   const pathname = parsedUrl.pathname;
 
@@ -273,7 +278,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, {
         "Content-Type": "text/html; charset=utf-8",
         "Cache-Control": "private, no-store",
-        "Set-Cookie": `hq_vtt_guest=${encodeURIComponent(guestToken)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400`,
+        "Set-Cookie": buildSecureCookie("hq_vtt_guest", guestToken, { maxAge: 86400, secure: secureCookie }),
       });
       res.end(renderVttAppHtml(guestMode === "TABLE_TV_DISPLAY" || guestMode === "PLAYER_CONTROLLER" ? redactRoomForPlayer(room) : room, { guestToken }));
       return;
@@ -611,7 +616,7 @@ const server = http.createServer(async (req, res) => {
       const inviteSig = computeRoomInviteSig(room.roomCode);
       res.writeHead(200, {
         "Content-Type": "application/json",
-        "Set-Cookie": `hq_vtt_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1209600`,
+        "Set-Cookie": buildSecureCookie("hq_vtt_session", token, { maxAge: 1209600, secure: secureCookie }),
       });
       res.end(JSON.stringify({ ok: true, account, token, room, inviteSig }));
     } catch (err: any) {
@@ -637,7 +642,7 @@ const server = http.createServer(async (req, res) => {
       const inviteSig = computeRoomInviteSig(room.roomCode);
       res.writeHead(200, {
         "Content-Type": "application/json",
-        "Set-Cookie": `hq_vtt_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1209600`,
+        "Set-Cookie": buildSecureCookie("hq_vtt_session", token, { maxAge: 1209600, secure: secureCookie }),
       });
       res.end(JSON.stringify({ ok: true, account, token, room, inviteSig }));
     } catch (err: any) {
@@ -651,8 +656,8 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, {
       "Content-Type": "application/json",
       "Set-Cookie": [
-        "hq_vtt_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0",
-        "hq_vtt_guest=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0",
+        buildSecureCookie("hq_vtt_session", "", { maxAge: 0, secure: secureCookie }),
+        buildSecureCookie("hq_vtt_guest", "", { maxAge: 0, secure: secureCookie }),
       ],
     });
     res.end(JSON.stringify({ ok: true }));
@@ -689,7 +694,7 @@ const server = http.createServer(async (req, res) => {
     });
     res.writeHead(302, {
       Location: authUrl,
-      "Set-Cookie": `hq_google_oauth=${encodeURIComponent(cookieToken)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=600`,
+      "Set-Cookie": buildSecureCookie("hq_google_oauth", cookieToken, { maxAge: 600, secure: secureCookie }),
     });
     res.end();
     return;
@@ -727,15 +732,15 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(302, {
         Location: "/",
         "Set-Cookie": [
-          `hq_vtt_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1209600`,
-          "hq_google_oauth=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0",
+          buildSecureCookie("hq_vtt_session", token, { maxAge: 1209600, secure: secureCookie }),
+          buildSecureCookie("hq_google_oauth", "", { maxAge: 0, secure: secureCookie }),
         ],
       });
       res.end();
     } catch (err: any) {
       res.writeHead(302, {
         Location: `/?oauthError=${encodeURIComponent(err?.message || "Google sign-in failed")}`,
-        "Set-Cookie": "hq_google_oauth=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0",
+        "Set-Cookie": buildSecureCookie("hq_google_oauth", "", { maxAge: 0, secure: secureCookie }),
       });
       res.end();
     }
@@ -759,7 +764,7 @@ const server = http.createServer(async (req, res) => {
       const inviteSig = computeRoomInviteSig(room.roomCode);
       res.writeHead(200, {
         "Content-Type": "application/json",
-        "Set-Cookie": `hq_vtt_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1209600`,
+        "Set-Cookie": buildSecureCookie("hq_vtt_session", token, { maxAge: 1209600, secure: secureCookie }),
       });
       res.end(JSON.stringify({ ok: true, account, token, room, inviteSig, isNewAccount }));
     } catch (err: any) {
@@ -799,7 +804,7 @@ const server = http.createServer(async (req, res) => {
       const inviteSig = computeRoomInviteSig(room.roomCode);
       res.writeHead(200, {
         "Content-Type": "application/json",
-        "Set-Cookie": `hq_vtt_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=1209600`,
+        "Set-Cookie": buildSecureCookie("hq_vtt_session", token, { maxAge: 1209600, secure: secureCookie }),
       });
       res.end(JSON.stringify({ ok: true, account, token, room, inviteSig, isNewAccount }));
     } catch (err: any) {
