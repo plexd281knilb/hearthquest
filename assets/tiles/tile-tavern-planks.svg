@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="tpPlankA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b45309" /><stop offset="55%" stop-color="#92400e" /><stop offset="100%" stop-color="#78350f" />
+    </linearGradient>
+    <linearGradient id="tpPlankB" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a16207" /><stop offset="55%" stop-color="#854d0e" /><stop offset="100%" stop-color="#713f12" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" fill="#451a03" />
+  <g stroke="#291202" stroke-width="1.4">
+    <rect x="1" y="1" width="76" height="30" rx="2" fill="url(#tpPlankA)" />
+    <rect x="79" y="1" width="48" height="30" rx="2" fill="url(#tpPlankB)" />
+    <rect x="1" y="33" width="46" height="30" rx="2" fill="url(#tpPlankB)" />
+    <rect x="49" y="33" width="78" height="30" rx="2" fill="url(#tpPlankA)" />
+    <rect x="1" y="65" width="90" height="30" rx="2" fill="url(#tpPlankA)" />
+    <rect x="93" y="65" width="34" height="30" rx="2" fill="url(#tpPlankB)" />
+    <rect x="1" y="97" width="58" height="30" rx="2" fill="url(#tpPlankB)" />
+    <rect x="61" y="97" width="66" height="30" rx="2" fill="url(#tpPlankA)" />
+  </g>
+  <g fill="none" stroke="#451a03" stroke-width="0.9" opacity="0.45">
+    <path d="M 8 10 Q 38 6 68 12" /><path d="M 10 21 Q 44 24 72 19" />
+    <path d="M 55 44 Q 88 39 118 46" /><path d="M 12 76 Q 46 72 82 78" />
+    <path d="M 68 110 Q 94 106 122 112" />
+  </g>
+  <g fill="#fcd34d" opacity="0.55">
+    <circle cx="6" cy="7" r="1.4" /><circle cx="6" cy="25" r="1.4" /><circle cx="72" cy="7" r="1.4" /><circle cx="72" cy="25" r="1.4" />
+    <circle cx="54" cy="39" r="1.4" /><circle cx="54" cy="57" r="1.4" /><circle cx="85" cy="71" r="1.4" /><circle cx="85" cy="89" r="1.4" />
+    <circle cx="66" cy="103" r="1.4" /><circle cx="66" cy="121" r="1.4" />
+  </g>
+</svg>

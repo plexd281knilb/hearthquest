@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="skelHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#475569"/>
+    </radialGradient>
+  </defs>
+  <circle cx="128" cy="128" r="122" fill="#1e293b" stroke="url(#skelHalo)" stroke-width="8"/>
+  <circle cx="128" cy="128" r="110" fill="#0f172a" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5 3"/>
+  
+  <rect x="86" y="152" width="84" height="44" rx="14" fill="#475569" stroke="#94a3b8" stroke-width="3"/>
+  <circle cx="128" cy="108" r="46" fill="#f1f5f9" stroke="#94a3b8" stroke-width="3"/>
+  <rect x="106" y="138" width="44" height="22" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="3"/>
+  <circle cx="110" cy="106" r="11" fill="#0f172a"/><circle cx="146" cy="106" r="11" fill="#0f172a"/>
+  <circle cx="110" cy="106" r="4" fill="#38bdf8"/><circle cx="146" cy="106" r="4" fill="#38bdf8"/>
+  <polygon points="128,118 122,130 134,130" fill="#0f172a"/>
+  <g stroke="#0f172a" stroke-width="2.5"><line x1="116" y1="142" x2="116" y2="156"/><line x1="128" y1="142" x2="128" y2="156"/><line x1="140" y1="142" x2="140" y2="156"/></g>
+
+</svg>

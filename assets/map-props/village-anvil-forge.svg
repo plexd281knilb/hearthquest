@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs><filter id="pShad" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="1.5" dy="2.5" stdDeviation="2.5" flood-color="#020617" flood-opacity="0.55"/></filter><radialGradient id="coalFire" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f97316"/><stop offset="100%" stop-color="#7f1d1d"/></radialGradient></defs>
+  <g filter="url(#pShad)">
+    <!-- Coal Hearth -->
+    <circle cx="42" cy="54" r="30" fill="#475569" stroke="#0f172a" stroke-width="2.5"/>
+    <circle cx="42" cy="54" r="20" fill="url(#coalFire)"/>
+    <!-- Heavy Steel Anvil -->
+    <path d="M 66 58 L 106 58 L 118 68 L 106 78 L 76 78 L 66 86 Z" fill="#64748b" stroke="#0f172a" stroke-width="2.2"/>
+    <rect x="74" y="62" width="28" height="12" fill="#94a3b8"/>
+    <!-- Hammer -->
+    <rect x="70" y="92" width="38" height="6" rx="2" transform="rotate(-18 89 95)" fill="#b45309" stroke="#291202" stroke-width="1.2"/>
+    <rect x="96" y="82" width="14" height="20" rx="2" transform="rotate(-18 103 92)" fill="#475569" stroke="#0f172a" stroke-width="1.4"/>
+  </g>
+</svg>

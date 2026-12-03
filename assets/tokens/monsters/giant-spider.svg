@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="spiderHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fca5a5"/><stop offset="100%" stop-color="#1e293b"/>
+    </radialGradient>
+  </defs>
+  <circle cx="128" cy="128" r="122" fill="#09090b" stroke="url(#spiderHalo)" stroke-width="8"/>
+  <circle cx="128" cy="128" r="110" fill="#0f172a" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="5 3"/>
+  
+  <g stroke="#1e293b" stroke-width="8" stroke-linecap="round" fill="none">
+    <path d="M 100 116 L 56 80 L 42 108"/><path d="M 100 128 L 48 128 L 40 156"/><path d="M 104 142 L 58 172 L 56 196"/>
+    <path d="M 156 116 L 200 80 L 214 108"/><path d="M 156 128 L 208 128 L 216 156"/><path d="M 152 142 L 198 172 L 200 196"/>
+  </g>
+  <ellipse cx="128" cy="152" rx="36" ry="42" fill="#18181b" stroke="#ef4444" stroke-width="3"/>
+  <circle cx="128" cy="102" r="24" fill="#27272a" stroke="#71717a" stroke-width="2.5"/>
+  <g fill="#ef4444"><circle cx="116" cy="96" r="4"/><circle cx="140" cy="96" r="4"/><circle cx="122" cy="88" r="3"/><circle cx="134" cy="88" r="3"/></g>
+
+</svg>

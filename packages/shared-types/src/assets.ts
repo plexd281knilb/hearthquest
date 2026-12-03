@@ -53,6 +53,30 @@ export const HEARTHQUEST_ASSETS = {
       path: "/assets/tokens/heroes/druid-bear.svg",
       archetypeMatch: ["wild druid", "druid", "shifter", "nature", "bear"],
     },
+    sunlightCleric: {
+      id: "hero-cleric-sunlight",
+      name: "Sunlight Cleric",
+      path: "/assets/tokens/heroes/cleric-sunlight.svg",
+      archetypeMatch: ["cleric", "healer", "priest", "sunlight", "acolyte"],
+    },
+    stormBarbarian: {
+      id: "hero-barbarian-storm",
+      name: "Storm Barbarian",
+      path: "/assets/tokens/heroes/barbarian-storm.svg",
+      archetypeMatch: ["barbarian", "berserker", "axe", "viking", "brawler"],
+    },
+    windMonk: {
+      id: "hero-monk-wind",
+      name: "Wind Monk",
+      path: "/assets/tokens/heroes/monk-wind.svg",
+      archetypeMatch: ["monk", "martial", "fist", "sensei", "wind"],
+    },
+    tinkerArtificer: {
+      id: "hero-artificer-tinker",
+      name: "Tinker Artificer",
+      path: "/assets/tokens/heroes/artificer-tinker.svg",
+      archetypeMatch: ["artificer", "tinker", "inventor", "engineer", "alchemist"],
+    },
   },
   monsters: {
     goblinSprinkles: {
@@ -79,6 +103,56 @@ export const HEARTHQUEST_ASSETS = {
       id: "mon-nebula-jelly",
       name: "Queen Lumina Starlight Jelly",
       path: "/assets/tokens/monsters/nebula-jelly.svg",
+    },
+    skeletonWarrior: {
+      id: "mon-skeleton-warrior",
+      name: "Skeleton Warrior",
+      path: "/assets/tokens/monsters/skeleton-warrior.svg",
+    },
+    direWolf: {
+      id: "mon-dire-wolf",
+      name: "Dire Wolf",
+      path: "/assets/tokens/monsters/dire-wolf.svg",
+    },
+    banditCaptain: {
+      id: "mon-bandit-captain",
+      name: "Bandit Captain",
+      path: "/assets/tokens/monsters/bandit-captain.svg",
+    },
+    bugbearBrute: {
+      id: "mon-bugbear-brute",
+      name: "Bugbear Brute",
+      path: "/assets/tokens/monsters/bugbear-brute.svg",
+    },
+    animatedArmor: {
+      id: "mon-animated-armor",
+      name: "Animated Armor",
+      path: "/assets/tokens/monsters/animated-armor.svg",
+    },
+    phantomSpecter: {
+      id: "mon-phantom-specter",
+      name: "Phantom Specter",
+      path: "/assets/tokens/monsters/phantom-specter.svg",
+    },
+    giantSpider: {
+      id: "mon-giant-spider",
+      name: "Giant Web Spider",
+      path: "/assets/tokens/monsters/giant-spider.svg",
+    },
+    mimicChest: {
+      id: "mon-mimic-chest",
+      name: "Hungry Chest Mimic",
+      path: "/assets/tokens/monsters/mimic-chest.svg",
+    },
+    friendlyShopkeeper: {
+      id: "mon-friendly-shopkeeper",
+      name: "Friendly Village Shopkeeper",
+      path: "/assets/tokens/monsters/friendly-shopkeeper.svg",
+    },
+    townGuard: {
+      id: "mon-town-guard",
+      name: "Oakhaven Town Guard",
+      path: "/assets/tokens/monsters/town-guard.svg",
     },
   },
   props: {
@@ -133,6 +207,36 @@ export const HEARTHQUEST_ASSETS = {
       id: "tile-cavern-dirt",
       name: "Packed Cavern Earth & Gravel",
       path: "/assets/tiles/tile-cavern-dirt.svg",
+    },
+    waterRiver: {
+      id: "tile-water-river",
+      name: "Sapphire River & Stream Ripples",
+      path: "/assets/tiles/tile-water-river.svg",
+    },
+    castleCourtyard: {
+      id: "tile-castle-courtyard",
+      name: "Castle Courtyard Cobblestones",
+      path: "/assets/tiles/tile-castle-courtyard.svg",
+    },
+    tavernPlanks: {
+      id: "tile-tavern-planks",
+      name: "Warm Oak Tavern Floorboards",
+      path: "/assets/tiles/tile-tavern-planks.svg",
+    },
+    snowTundra: {
+      id: "tile-snow-tundra",
+      name: "Frosty Snow & Glacier Tundra",
+      path: "/assets/tiles/tile-snow-tundra.svg",
+    },
+    sandDesert: {
+      id: "tile-sand-desert",
+      name: "Sunlit Desert Sand & Dunes",
+      path: "/assets/tiles/tile-sand-desert.svg",
+    },
+    lavaMagma: {
+      id: "tile-lava-magma",
+      name: "Charred Basalt & Glowing Magma",
+      path: "/assets/tiles/tile-lava-magma.svg",
     },
   },
   mapProps: {
@@ -348,6 +452,227 @@ export const HEARTHQUEST_ASSETS = {
       defaultHeightSq: 1.0,
       path: "/assets/map-props/bones-skeleton-remains.svg",
     },
+    waterWoodenBridge: {
+      id: "prop-water-wooden-bridge",
+      name: "Wooden Timber Bridge",
+      category: "WATER" as const,
+      zLayer: "FLOOR" as const,
+      defaultWidthSq: 2.0,
+      defaultHeightSq: 1.1,
+      path: "/assets/map-props/water-wooden-bridge.svg",
+    },
+    waterStoneBridge: {
+      id: "prop-water-stone-bridge",
+      name: "Arched Stone Bridge",
+      category: "WATER" as const,
+      zLayer: "FLOOR" as const,
+      defaultWidthSq: 2.0,
+      defaultHeightSq: 1.2,
+      path: "/assets/map-props/water-stone-bridge.svg",
+    },
+    waterPondPool: {
+      id: "prop-water-pond-pool",
+      name: "Forest Pond & Lily Pads",
+      category: "WATER" as const,
+      zLayer: "FLOOR" as const,
+      defaultWidthSq: 2.0,
+      defaultHeightSq: 2.0,
+      path: "/assets/map-props/water-pond-pool.svg",
+    },
+    waterStoneWell: {
+      id: "prop-water-stone-well",
+      name: "Village Stone Wishing Well",
+      category: "WATER" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.1,
+      defaultHeightSq: 1.1,
+      path: "/assets/map-props/water-stone-well.svg",
+    },
+    waterRowboatDock: {
+      id: "prop-water-rowboat-dock",
+      name: "Wooden Rowboat & Oars",
+      category: "WATER" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.6,
+      defaultHeightSq: 1.0,
+      path: "/assets/map-props/water-rowboat-dock.svg",
+    },
+    dungeonStonePillar: {
+      id: "prop-dungeon-stone-pillar",
+      name: "Carved Stone Dungeon Pillar",
+      category: "DUNGEON" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.0,
+      defaultHeightSq: 1.0,
+      path: "/assets/map-props/dungeon-stone-pillar.svg",
+    },
+    dungeonIronGrate: {
+      id: "prop-dungeon-iron-grate",
+      name: "Iron Cell Sewer Grate",
+      category: "DUNGEON" as const,
+      zLayer: "FLOOR" as const,
+      defaultWidthSq: 1.2,
+      defaultHeightSq: 1.2,
+      path: "/assets/map-props/dungeon-iron-grate.svg",
+    },
+    dungeonStoneAltar: {
+      id: "prop-dungeon-stone-altar",
+      name: "Sacred Stone Shrine Altar",
+      category: "DUNGEON" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.5,
+      defaultHeightSq: 1.0,
+      path: "/assets/map-props/dungeon-stone-altar.svg",
+    },
+    dungeonStairsDown: {
+      id: "prop-dungeon-stairs-down",
+      name: "Descending Stone Staircase",
+      category: "DUNGEON" as const,
+      zLayer: "FLOOR" as const,
+      defaultWidthSq: 1.4,
+      defaultHeightSq: 1.2,
+      path: "/assets/map-props/dungeon-stairs-down.svg",
+    },
+    dungeonRubblePile: {
+      id: "prop-dungeon-rubble-pile",
+      name: "Collapsed Stone Rubble Pile",
+      category: "DUNGEON" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.3,
+      defaultHeightSq: 1.1,
+      path: "/assets/map-props/dungeon-rubble-pile.svg",
+    },
+    dungeonTreasureHoard: {
+      id: "prop-dungeon-treasure-hoard",
+      name: "Glittering Gold & Gem Hoard",
+      category: "DUNGEON" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.4,
+      defaultHeightSq: 1.2,
+      lightRadius: 2.2,
+      lightColor: "#fbbf24",
+      path: "/assets/map-props/dungeon-treasure-hoard.svg",
+    },
+    villageTavernBar: {
+      id: "prop-village-tavern-bar",
+      name: "Oak Tavern Bar Counter & Stools",
+      category: "VILLAGE" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 2.0,
+      defaultHeightSq: 1.0,
+      path: "/assets/map-props/village-tavern-bar.svg",
+    },
+    villageHearthFireplace: {
+      id: "prop-village-hearth-fireplace",
+      name: "Blazing Stone Hearth Fireplace",
+      category: "VILLAGE" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.6,
+      defaultHeightSq: 1.0,
+      lightRadius: 3.8,
+      lightColor: "#fb923c",
+      path: "/assets/map-props/village-hearth-fireplace.svg",
+    },
+    villageAlchemyDesk: {
+      id: "prop-village-alchemy-desk",
+      name: "Alchemist Flasks & Spellbook Desk",
+      category: "VILLAGE" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.5,
+      defaultHeightSq: 1.0,
+      lightRadius: 2.2,
+      lightColor: "#34d399",
+      path: "/assets/map-props/village-alchemy-desk.svg",
+    },
+    villageWeaponRack: {
+      id: "prop-village-weapon-rack",
+      name: "Armory Weapon & Shield Rack",
+      category: "VILLAGE" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.3,
+      defaultHeightSq: 0.9,
+      path: "/assets/map-props/village-weapon-rack.svg",
+    },
+    villageWovenRug: {
+      id: "prop-village-woven-rug",
+      name: "Ornate Woven Tavern Rug",
+      category: "VILLAGE" as const,
+      zLayer: "FLOOR" as const,
+      defaultWidthSq: 2.0,
+      defaultHeightSq: 1.5,
+      path: "/assets/map-props/village-woven-rug.svg",
+    },
+    villageMarketStall: {
+      id: "prop-village-market-stall",
+      name: "Striped Village Market Stall",
+      category: "VILLAGE" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 2.0,
+      defaultHeightSq: 1.3,
+      path: "/assets/map-props/village-market-stall.svg",
+    },
+    villageWoodenCart: {
+      id: "prop-village-wooden-cart",
+      name: "Merchant Supply Wagon Cart",
+      category: "VILLAGE" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.8,
+      defaultHeightSq: 1.1,
+      path: "/assets/map-props/village-wooden-cart.svg",
+    },
+    villageAnvilForge: {
+      id: "prop-village-anvil-forge",
+      name: "Blacksmith Coal Forge & Anvil",
+      category: "VILLAGE" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.4,
+      defaultHeightSq: 1.2,
+      lightRadius: 3.4,
+      lightColor: "#f97316",
+      path: "/assets/map-props/village-anvil-forge.svg",
+    },
+    arcanePortalCircle: {
+      id: "prop-arcane-portal-circle",
+      name: "Glowing Astral Teleport Circle",
+      category: "ARCANE" as const,
+      zLayer: "FLOOR" as const,
+      defaultWidthSq: 1.8,
+      defaultHeightSq: 1.8,
+      lightRadius: 4.0,
+      lightColor: "#38bdf8",
+      path: "/assets/map-props/arcane-portal-circle.svg",
+    },
+    arcaneGlowingCrystals: {
+      id: "prop-arcane-glowing-crystals",
+      name: "Luminous Mana Crystal Cluster",
+      category: "ARCANE" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.1,
+      defaultHeightSq: 1.1,
+      lightRadius: 3.0,
+      lightColor: "#22d3ee",
+      path: "/assets/map-props/arcane-glowing-crystals.svg",
+    },
+    natureGlowingMushrooms: {
+      id: "prop-nature-glowing-mushrooms",
+      name: "Bioluminescent Fairy Mushrooms",
+      category: "ARCANE" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.1,
+      defaultHeightSq: 1.1,
+      lightRadius: 2.5,
+      lightColor: "#34d399",
+      path: "/assets/map-props/nature-glowing-mushrooms.svg",
+    },
+    natureWoodenFence: {
+      id: "prop-nature-wooden-fence",
+      name: "Split-Rail Wooden Fence",
+      category: "BRANCH" as const,
+      zLayer: "OBJECT" as const,
+      defaultWidthSq: 1.6,
+      defaultHeightSq: 0.6,
+      path: "/assets/map-props/nature-wooden-fence.svg",
+    },
   },
   backgrounds: {
     hearthTavern: {
@@ -381,6 +706,21 @@ export const HEARTHQUEST_ASSETS = {
       id: "trap-arcane-rune",
       name: "Astral Glowing Rune Trap",
       path: "/assets/traps/trap-arcane-rune.svg",
+    },
+    pitfallChasm: {
+      id: "trap-pitfall-chasm",
+      name: "Hidden Pitfall Chasm",
+      path: "/assets/traps/trap-pitfall-chasm.svg",
+    },
+    poisonDarts: {
+      id: "trap-poison-darts",
+      name: "Poison Dart Wall Vent",
+      path: "/assets/traps/trap-poison-darts.svg",
+    },
+    webSnare: {
+      id: "trap-web-snare",
+      name: "Sticky Spider Web Snare",
+      path: "/assets/traps/trap-web-snare.svg",
     },
   },
   areaMaps: {
@@ -434,15 +774,35 @@ export function resolveTokenAsset(token: {
       : HEARTHQUEST_ASSETS.props.chestClosed.path;
   }
   const name = (token.name || "").toLowerCase();
-  if (name.includes("snickerdoodle") || name.includes("chef") || name.includes("goblin boss") || name.includes("bugbear"))
+  if (name.includes("snickerdoodle") || name.includes("chef") || name.includes("goblin boss"))
     return HEARTHQUEST_ASSETS.monsters.chefSnickerdoodle.path;
-  if (name.includes("sprinkles") || name.includes("goblin") || name.includes("bandit"))
+  if (name.includes("sprinkles") || name.includes("goblin"))
     return HEARTHQUEST_ASSETS.monsters.goblinSprinkles.path;
-  if (name.includes("squirrel") || name.includes("cogsworth") || name.includes("brass") || name.includes("animated armor") || name.includes("skeleton") || name.includes("construct"))
+  if (name.includes("bugbear") || name.includes("ogre") || name.includes("troll"))
+    return HEARTHQUEST_ASSETS.monsters.bugbearBrute.path;
+  if (name.includes("bandit") || name.includes("pirate") || name.includes("thug"))
+    return HEARTHQUEST_ASSETS.monsters.banditCaptain.path;
+  if (name.includes("skeleton") || name.includes("undead"))
+    return HEARTHQUEST_ASSETS.monsters.skeletonWarrior.path;
+  if (name.includes("animated armor") || name.includes("construct") || name.includes("golem") || name.includes("vanguard"))
+    return HEARTHQUEST_ASSETS.monsters.animatedArmor.path;
+  if (name.includes("squirrel") || name.includes("cogsworth") || name.includes("brass"))
     return HEARTHQUEST_ASSETS.monsters.brassSquirrel.path;
-  if (name.includes("dragon") || name.includes("marshmallow") || name.includes("puppy") || name.includes("wolf"))
+  if (name.includes("wolf") || name.includes("hound"))
+    return HEARTHQUEST_ASSETS.monsters.direWolf.path;
+  if (name.includes("dragon") || name.includes("marshmallow") || name.includes("puppy"))
     return HEARTHQUEST_ASSETS.monsters.dragonPuppy.path;
-  if (name.includes("jelly") || name.includes("lumina") || name.includes("nebula") || name.includes("gelatinous") || name.includes("specter") || name.includes("ooze"))
+  if (name.includes("specter") || name.includes("ghost") || name.includes("phantom") || name.includes("wraith"))
+    return HEARTHQUEST_ASSETS.monsters.phantomSpecter.path;
+  if (name.includes("spider") || name.includes("arachnid"))
+    return HEARTHQUEST_ASSETS.monsters.giantSpider.path;
+  if (name.includes("mimic"))
+    return HEARTHQUEST_ASSETS.monsters.mimicChest.path;
+  if (name.includes("shopkeeper") || name.includes("innkeeper") || name.includes("villager") || name.includes("merchant") || name.includes("baker"))
+    return HEARTHQUEST_ASSETS.monsters.friendlyShopkeeper.path;
+  if (name.includes("town guard") || name.includes("watchman") || name.includes("captain of the guard"))
+    return HEARTHQUEST_ASSETS.monsters.townGuard.path;
+  if (name.includes("jelly") || name.includes("lumina") || name.includes("nebula") || name.includes("gelatinous") || name.includes("ooze"))
     return HEARTHQUEST_ASSETS.monsters.nebulaJelly.path;
   if (name.includes("torch")) return HEARTHQUEST_ASSETS.props.torchWall.path;
   if (name.includes("campfire") || name.includes("hearth"))
@@ -508,6 +868,15 @@ export function resolveAreaMapAsset(campaignOrTheme: string): string {
  */
 export function resolveTrapAsset(trapDescription?: string): string {
   const norm = (trapDescription || "").toLowerCase();
+  if (norm.includes("pit") || norm.includes("chasm") || norm.includes("hole") || norm.includes("drop")) {
+    return HEARTHQUEST_ASSETS.traps.pitfallChasm.path;
+  }
+  if (norm.includes("dart") || norm.includes("poison") || norm.includes("arrow") || norm.includes("needle")) {
+    return HEARTHQUEST_ASSETS.traps.poisonDarts.path;
+  }
+  if (norm.includes("web") || norm.includes("spider") || norm.includes("silk")) {
+    return HEARTHQUEST_ASSETS.traps.webSnare.path;
+  }
   if (norm.includes("rune") || norm.includes("star") || norm.includes("magic") || norm.includes("glow") || norm.includes("arcane") || norm.includes("glyph") || norm.includes("frost")) {
     return HEARTHQUEST_ASSETS.traps.arcaneRune.path;
   }
@@ -522,6 +891,24 @@ export function resolveTrapAsset(trapDescription?: string): string {
  */
 export function resolveGroundTileAsset(themeOrCampaign?: string): string {
   const norm = (themeOrCampaign || "").toUpperCase();
+  if (norm === "WATER_RIVER" || norm.includes("WATER") || norm.includes("RIVER") || norm.includes("STREAM") || norm.includes("LAKE")) {
+    return HEARTHQUEST_ASSETS.tiles.waterRiver.path;
+  }
+  if (norm === "CASTLE_COURTYARD" || norm.includes("CASTLE") || norm.includes("COURTYARD") || norm.includes("COBBLE")) {
+    return HEARTHQUEST_ASSETS.tiles.castleCourtyard.path;
+  }
+  if (norm === "TAVERN_PLANKS" || norm.includes("TAVERN") || norm.includes("INN") || norm.includes("PLANK")) {
+    return HEARTHQUEST_ASSETS.tiles.tavernPlanks.path;
+  }
+  if (norm === "SNOW_TUNDRA" || norm.includes("SNOW") || norm.includes("ICE") || norm.includes("FROST") || norm.includes("TUNDRA")) {
+    return HEARTHQUEST_ASSETS.tiles.snowTundra.path;
+  }
+  if (norm === "SAND_DESERT" || norm.includes("SAND") || norm.includes("DESERT") || norm.includes("DUNE")) {
+    return HEARTHQUEST_ASSETS.tiles.sandDesert.path;
+  }
+  if (norm === "LAVA_MAGMA" || norm.includes("LAVA") || norm.includes("MAGMA") || norm.includes("VOLCAN")) {
+    return HEARTHQUEST_ASSETS.tiles.lavaMagma.path;
+  }
   if (norm === "FOREST_GRASS" || norm.includes("GRASS") || norm.includes("GLADE")) {
     return HEARTHQUEST_ASSETS.tiles.forestGrass.path;
   }

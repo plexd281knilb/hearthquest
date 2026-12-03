@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs><filter id="pShad" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="1.5" dy="2.5" stdDeviation="2.5" flood-color="#020617" flood-opacity="0.55"/></filter></defs>
+  <g filter="url(#pShad)">
+    <path d="M 14 64 Q 34 26 98 30 Q 116 44 116 64 Q 116 84 98 98 Q 34 102 14 64 Z" fill="#92400e" stroke="#291202" stroke-width="2.5"/>
+    <path d="M 24 64 Q 40 36 94 38 Q 106 50 106 64 Q 106 78 94 90 Q 40 92 24 64 Z" fill="#451a03" stroke="#1c0a01" stroke-width="1.5"/>
+    <!-- Bench Seats -->
+    <rect x="44" y="38" width="12" height="52" rx="2" fill="#b45309" stroke="#291202" stroke-width="1.5"/>
+    <rect x="76" y="38" width="12" height="52" rx="2" fill="#b45309" stroke="#291202" stroke-width="1.5"/>
+    <!-- Oars -->
+    <rect x="38" y="18" width="60" height="5" rx="2" fill="#d97706" stroke="#291202" stroke-width="1"/>
+    <ellipse cx="98" cy="20.5" rx="9" ry="4" fill="#d97706" stroke="#291202" stroke-width="1"/>
+    <rect x="38" y="105" width="60" height="5" rx="2" fill="#d97706" stroke="#291202" stroke-width="1"/>
+    <ellipse cx="98" cy="107.5" rx="9" ry="4" fill="#d97706" stroke="#291202" stroke-width="1"/>
+  </g>
+</svg>

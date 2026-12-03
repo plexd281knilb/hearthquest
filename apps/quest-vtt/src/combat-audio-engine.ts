@@ -41,19 +41,19 @@ export function renderCombatInitiativeBarHtml(): string {
 
 export function renderAtmosphereControlsHtml(): string {
   return `
-  <div class="flex flex-wrap items-center gap-2 text-xs">
-    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl theme-inner-box border">
-      <span>🖼️ Backdrop:</span>
-      <select id="select-scene-backdrop" onchange="updateAtmosphere()" class="bg-transparent font-bold outline-none cursor-pointer">
+  <div class="flex flex-wrap items-center gap-2 text-xs max-w-full min-w-0">
+    <div class="flex flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-xl theme-inner-box border max-w-full min-w-0">
+      <span class="shrink-0">🖼️ Backdrop:</span>
+      <select id="select-scene-backdrop" onchange="updateAtmosphere()" class="bg-transparent font-bold outline-none cursor-pointer max-w-full min-w-0">
         <option value="HEARTH_TAVERN">🔥 Hearth & Bakery</option>
         <option value="ENCHANTED_WOODS">🌲 Enchanted Woods</option>
         <option value="STARLIGHT_OBSERVATORY">🌌 Starlight Observatory</option>
         <option value="NONE">🗺️ Grid Only</option>
       </select>
     </div>
-    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl theme-inner-box border">
-      <span>🎶 Music:</span>
-      <select id="select-ambient-soundscape" onchange="updateAtmosphere(true)" class="bg-transparent font-bold outline-none cursor-pointer">
+    <div class="flex flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-xl theme-inner-box border max-w-full min-w-0">
+      <span class="shrink-0">🎶 Music:</span>
+      <select id="select-ambient-soundscape" onchange="updateAtmosphere(true)" class="bg-transparent font-bold outline-none cursor-pointer max-w-full min-w-0">
         <option value="SILENT">🔇 Off</option>
         <option value="COZY_TAVERN">🎻 Cozy Tavern Lute</option>
         <option value="WHISPERING_WOODS">🍃 Whispering Woods Harp</option>
@@ -61,7 +61,7 @@ export function renderAtmosphereControlsHtml(): string {
         <option value="CRYSTAL_CAVERN">💎 Starlight Chimes</option>
         <option value="HEROIC_BATTLE">⚔️ Heroic Battle Brass</option>
       </select>
-      <input id="ambient-volume-slider" type="range" min="0" max="100" value="35" oninput="AmbientAudioEngine.setVolume(this.value)" class="w-16 accent-amber-500 cursor-pointer" title="Music Volume" />
+      <input id="ambient-volume-slider" type="range" min="0" max="100" value="35" oninput="AmbientAudioEngine.setVolume(this.value)" class="w-16 max-w-full accent-amber-500 cursor-pointer shrink-0" title="Music Volume" />
     </div>
   </div>`;
 }

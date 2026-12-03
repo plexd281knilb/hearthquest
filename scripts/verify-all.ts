@@ -145,6 +145,8 @@ import {
   evaluateActionCardRoll,
   SRD_51_CC_BY_40_ATTRIBUTION,
 } from "../packages/srd-rules/src/index";
+import { renderAtmosphereControlsHtml } from "../apps/quest-vtt/src/combat-audio-engine";
+import { importAssetPack } from "./import-asset-pack";
 
 async function runVerification() {
   resetRoomsForTesting();
@@ -3083,7 +3085,7 @@ async function runVerification() {
   console.log("✅ PASSED");
 
   // Suite 36: Phase 1 & 2 Security Headers, Secure Cookies, Encrypted TTS Keys, Gemini Failover & Docker/CI Hygiene
-  process.stdout.write("[Test 36/36] Security Headers, Encrypted TTS Keys, Gemini Failover & Docker/CI... ");
+  process.stdout.write("[Test 36/37] Security Headers, Encrypted TTS Keys, Gemini Failover & Docker/CI... ");
   const nodeFsMod = await import("node:fs");
   const nodePathMod = await import("node:path");
   const repoRoot = nodePathMod.resolve(__dirname, "..");
@@ -3250,8 +3252,132 @@ async function runVerification() {
   assert.ok(workflowText.includes("scope=${{ github.ref_name }}"), "CI workflow must scope BuildKit cache by branch");
   console.log("✅ PASSED");
 
+  // Suite 37: 100-Asset Foundry Catalog, Resolvers, Mobile Responsive Classes & Asset Pack Importer
+  process.stdout.write("[Test 37/37] 100-Asset Foundry Catalog, Resolvers, Mobile Layout & Importer... ");
+  const countFilesRec = (dir: string): number => {
+    let n = 0;
+    for (const ent of nodeFsMod.readdirSync(dir, { withFileTypes: true })) {
+      const fp = nodePathMod.join(dir, ent.name);
+      if (ent.isDirectory()) n += countFilesRec(fp);
+      else if (ent.isFile()) n++;
+    }
+    return n;
+  };
+  const assetDiskCount = countFilesRec(nodePathMod.join(repoRoot, "assets"));
+  assert.ok(assetDiskCount >= 100, `Expected >= 100 static assets on disk, found ${assetDiskCount}`);
+
+  // Validate every entry in HEARTHQUEST_ASSETS exists, is non-empty, and passes SVG sanitization cleanly
+  const assetGroups = [
+    HEARTHQUEST_ASSETS.heroes,
+    HEARTHQUEST_ASSETS.monsters,
+    HEARTHQUEST_ASSETS.props,
+    HEARTHQUEST_ASSETS.tiles,
+    HEARTHQUEST_ASSETS.mapProps,
+    HEARTHQUEST_ASSETS.backgrounds,
+    HEARTHQUEST_ASSETS.traps,
+    HEARTHQUEST_ASSETS.areaMaps,
+  ];
+  for (const grp of assetGroups) {
+    for (const item of Object.values(grp)) {
+      const rel = item.path.replace(/^\//, "");
+      const abs = nodePathMod.join(repoRoot, rel);
+      assert.ok(nodeFsMod.existsSync(abs), `Asset missing on disk: ${rel}`);
+      const buf = nodeFsMod.readFileSync(abs);
+      assert.ok(buf.byteLength > 200, `Asset unexpectedly empty/tiny: ${rel}`);
+      if (rel.endsWith(".svg")) {
+        const raw = buf.toString("utf8");
+        assert.ok(raw.trim().startsWith("<svg"), `SVG must open with <svg: ${rel}`);
+        assert.ok(raw.includes("</svg>"), `SVG must close with </svg>: ${rel}`);
+        const cleaned = sanitizeSvgContent(raw);
+        assert.ok(!/<script\b/i.test(cleaned) && !/\son[a-z]+\s*=/i.test(cleaned), `SVG contains unsafe markup: ${rel}`);
+      }
+    }
+  }
+
+  // Verify all 12 GroundTileTheme variants resolve & render in VTT UI
+  const allGroundThemes = [
+    "BAKERY_FLOOR",
+    "TREEHOUSE_WOOD",
+    "STARLIGHT_DECK",
+    "FOREST_GRASS",
+    "DUNGEON_STONE",
+    "CAVERN_DIRT",
+    "WATER_RIVER",
+    "CASTLE_COURTYARD",
+    "TAVERN_PLANKS",
+    "SNOW_TUNDRA",
+    "SAND_DESERT",
+    "LAVA_MAGMA",
+  ] as const;
+  const seenTilePaths = new Set<string>();
+  const latestVttHtml = renderVttAppHtml(getOrCreateRoom("DRGN"));
+  for (const th of allGroundThemes) {
+    const pth = resolveGroundTileAsset(th);
+    seenTilePaths.add(pth);
+    assert.ok(latestVttHtml.includes(`value="${th}"`), `VTT selector must include GroundTileTheme ${th}`);
+  }
+  assert.strictEqual(seenTilePaths.size, 12, "All 12 GroundTileTheme variants must resolve to unique tile SVGs");
+
+  // Verify SRD monster/NPC & 10 hero archetype asset resolvers + 6 trap resolvers
+  assert.strictEqual(resolveTokenAsset({ name: "Skeleton Warrior" }), HEARTHQUEST_ASSETS.monsters.skeletonWarrior.path);
+  assert.strictEqual(resolveTokenAsset({ name: "Dire Wolf" }), HEARTHQUEST_ASSETS.monsters.direWolf.path);
+  assert.strictEqual(resolveTokenAsset({ name: "Bandit Captain" }), HEARTHQUEST_ASSETS.monsters.banditCaptain.path);
+  assert.strictEqual(resolveTokenAsset({ name: "Bugbear Brute" }), HEARTHQUEST_ASSETS.monsters.bugbearBrute.path);
+  assert.strictEqual(resolveTokenAsset({ name: "Animated Armor" }), HEARTHQUEST_ASSETS.monsters.animatedArmor.path);
+  assert.strictEqual(resolveTokenAsset({ name: "Phantom Specter" }), HEARTHQUEST_ASSETS.monsters.phantomSpecter.path);
+  assert.strictEqual(resolveTokenAsset({ name: "Giant Web Spider" }), HEARTHQUEST_ASSETS.monsters.giantSpider.path);
+  assert.strictEqual(resolveTokenAsset({ name: "Hungry Mimic" }), HEARTHQUEST_ASSETS.monsters.mimicChest.path);
+  assert.strictEqual(resolveTokenAsset({ name: "Village Shopkeeper" }), HEARTHQUEST_ASSETS.monsters.friendlyShopkeeper.path);
+  assert.strictEqual(resolveTokenAsset({ name: "Town Guard" }), HEARTHQUEST_ASSETS.monsters.townGuard.path);
+
+  assert.strictEqual(resolveArchetypeAsset("Sunlight Cleric"), HEARTHQUEST_ASSETS.heroes.sunlightCleric.path);
+  assert.strictEqual(resolveArchetypeAsset("Storm Barbarian"), HEARTHQUEST_ASSETS.heroes.stormBarbarian.path);
+  assert.strictEqual(resolveArchetypeAsset("Wind Monk"), HEARTHQUEST_ASSETS.heroes.windMonk.path);
+  assert.strictEqual(resolveArchetypeAsset("Tinker Artificer"), HEARTHQUEST_ASSETS.heroes.tinkerArtificer.path);
+
+  assert.strictEqual(resolveTrapAsset("Hidden Pitfall Chasm"), HEARTHQUEST_ASSETS.traps.pitfallChasm.path);
+  assert.strictEqual(resolveTrapAsset("Poison Dart Wall Vent"), HEARTHQUEST_ASSETS.traps.poisonDarts.path);
+  assert.strictEqual(resolveTrapAsset("Sticky Spider Web Snare"), HEARTHQUEST_ASSETS.traps.webSnare.path);
+
+  // Mobile 360px overflow responsive classes
+  assert.ok(latestVttHtml.includes('id="gm-improv-input"') && latestVttHtml.includes("flex-1 min-w-0"), "AI Co-Pilot input must include min-w-0");
+  assert.ok(latestVttHtml.includes('id="select-tts-mode"') && latestVttHtml.includes("max-w-full min-w-0"), "TTS mode select must include max-w-full min-w-0");
+  assert.ok(renderAtmosphereControlsHtml().includes("flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-xl theme-inner-box border max-w-full min-w-0"), "Atmosphere pills must wrap cleanly");
+
+  // External Asset Library docs + sanitized CLI pack importer test
+  assert.ok(nodeFsMod.existsSync(nodePathMod.join(repoRoot, "docs", "ASSET-LIBRARIES.md")), "docs/ASSET-LIBRARIES.md must exist");
+  const nodeOsMod = await import("node:os");
+  const impTmpRoot = nodeFsMod.mkdtempSync(nodePathMod.join(nodeOsMod.tmpdir(), "hq-imp-"));
+  const impSrc = nodePathMod.join(impTmpRoot, "src");
+  const impProj = nodePathMod.join(impTmpRoot, "proj");
+  nodeFsMod.mkdirSync(impSrc, { recursive: true });
+  nodeFsMod.mkdirSync(impProj, { recursive: true });
+  try {
+    nodeFsMod.writeFileSync(
+      nodePathMod.join(impSrc, "Hero Icon (Clean)!.svg"),
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><script>alert(1)</script><circle cx="32" cy="32" r="24" onclick="hack()" fill="#f59e0b"/></svg>`,
+      "utf8"
+    );
+    nodeFsMod.writeFileSync(nodePathMod.join(impSrc, "readme.txt"), "skip me", "utf8");
+    const impRes = importAssetPack({
+      sourceDir: impSrc,
+      rootDir: impProj,
+      target: "custom-tokens",
+      license: "CC-BY",
+      credit: "Test Artist",
+    });
+    assert.deepStrictEqual(impRes.copied, ["hero-icon-clean.svg"]);
+    assert.strictEqual(impRes.skipped.length, 1);
+    assert.strictEqual(impRes.attributionUpdated, true);
+    const sanitizedOut = nodeFsMod.readFileSync(nodePathMod.join(impRes.targetDir, "hero-icon-clean.svg"), "utf8");
+    assert.ok(!sanitizedOut.includes("<script") && !sanitizedOut.includes("onclick="), "Importer must sanitize SVG");
+  } finally {
+    nodeFsMod.rmSync(impTmpRoot, { recursive: true, force: true });
+  }
+  console.log("✅ PASSED");
+
   console.log("\n==========================================================");
-  console.log("   VERIFICATION SUMMARY: 36/36 SUITES PASSED (100% CLEAN) ");
+  console.log("   VERIFICATION SUMMARY: 37/37 SUITES PASSED (100% CLEAN) ");
   console.log("==========================================================");
   if (vttServer.listening) {
     vttServer.closeAllConnections?.();

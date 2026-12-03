@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="wolfHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#334155"/>
+    </radialGradient>
+  </defs>
+  <circle cx="128" cy="128" r="122" fill="#1e293b" stroke="url(#wolfHalo)" stroke-width="8"/>
+  <circle cx="128" cy="128" r="110" fill="#0f172a" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="5 3"/>
+  
+  <polygon points="74,98 58,42 104,76" fill="#64748b" stroke="#cbd5e1" stroke-width="3"/>
+  <polygon points="182,98 198,42 152,76" fill="#64748b" stroke="#cbd5e1" stroke-width="3"/>
+  <circle cx="128" cy="130" r="56" fill="#475569" stroke="#cbd5e1" stroke-width="3"/>
+  <polygon points="94,132 128,184 162,132 128,116" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+  <circle cx="105" cy="112" r="7" fill="#facc15"/><circle cx="151" cy="112" r="7" fill="#facc15"/>
+  <ellipse cx="128" cy="158" rx="12" ry="9" fill="#0f172a"/>
+
+</svg>

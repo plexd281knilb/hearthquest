@@ -314,6 +314,7 @@ export function renderVttAppHtml(
   <style>
     :root { color-scheme: dark; }
     *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; max-width: 100%; }
     body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
     .min-h-screen, .min-h-dvh { min-height: 100vh; min-height: 100dvh; }
     .hidden { display: none !important; }
@@ -536,6 +537,42 @@ export function renderVttAppHtml(
       background-repeat: repeat;
       filter: brightness(1.12) contrast(1.06);
     }
+    .bg-water-river {
+      background-image: url('/assets/tiles/tile-water-river.svg');
+      background-size: 20% 33.3333%;
+      background-repeat: repeat;
+      filter: brightness(1.08) contrast(1.06);
+    }
+    .bg-castle-courtyard {
+      background-image: url('/assets/tiles/tile-castle-courtyard.svg');
+      background-size: 20% 33.3333%;
+      background-repeat: repeat;
+      filter: brightness(1.1) contrast(1.06);
+    }
+    .bg-tavern-planks {
+      background-image: url('/assets/tiles/tile-tavern-planks.svg');
+      background-size: 20% 33.3333%;
+      background-repeat: repeat;
+      filter: brightness(1.12) contrast(1.06);
+    }
+    .bg-snow-tundra {
+      background-image: url('/assets/tiles/tile-snow-tundra.svg');
+      background-size: 20% 33.3333%;
+      background-repeat: repeat;
+      filter: brightness(1.02) contrast(1.04);
+    }
+    .bg-sand-desert {
+      background-image: url('/assets/tiles/tile-sand-desert.svg');
+      background-size: 20% 33.3333%;
+      background-repeat: repeat;
+      filter: brightness(1.08) contrast(1.05);
+    }
+    .bg-lava-magma {
+      background-image: url('/assets/tiles/tile-lava-magma.svg');
+      background-size: 20% 33.3333%;
+      background-repeat: repeat;
+      filter: brightness(1.14) contrast(1.08);
+    }
 
     body[data-theme="light"] .bg-bakery {
       background-image: url('/assets/tiles/tile-bakery-floor.svg');
@@ -572,6 +609,42 @@ export function renderVttAppHtml(
       background-size: 20% 33.3333%;
       background-repeat: repeat;
       filter: brightness(1.22) contrast(1.04);
+    }
+    body[data-theme="light"] .bg-water-river {
+      background-image: url('/assets/tiles/tile-water-river.svg');
+      background-size: 20% 33.3333%;
+      background-repeat: repeat;
+      filter: brightness(1.14) contrast(1.04);
+    }
+    body[data-theme="light"] .bg-castle-courtyard {
+      background-image: url('/assets/tiles/tile-castle-courtyard.svg');
+      background-size: 20% 33.3333%;
+      background-repeat: repeat;
+      filter: brightness(1.15) contrast(1.04);
+    }
+    body[data-theme="light"] .bg-tavern-planks {
+      background-image: url('/assets/tiles/tile-tavern-planks.svg');
+      background-size: 20% 33.3333%;
+      background-repeat: repeat;
+      filter: brightness(1.2) contrast(1.04);
+    }
+    body[data-theme="light"] .bg-snow-tundra {
+      background-image: url('/assets/tiles/tile-snow-tundra.svg');
+      background-size: 20% 33.3333%;
+      background-repeat: repeat;
+      filter: brightness(1.04) contrast(1.04);
+    }
+    body[data-theme="light"] .bg-sand-desert {
+      background-image: url('/assets/tiles/tile-sand-desert.svg');
+      background-size: 20% 33.3333%;
+      background-repeat: repeat;
+      filter: brightness(1.12) contrast(1.04);
+    }
+    body[data-theme="light"] .bg-lava-magma {
+      background-image: url('/assets/tiles/tile-lava-magma.svg');
+      background-size: 20% 33.3333%;
+      background-repeat: repeat;
+      filter: brightness(1.18) contrast(1.06);
     }
 
     /* High-visibility individual tile borders & reachable move range */
@@ -799,7 +872,7 @@ export function renderVttAppHtml(
     </section>
 
     <!-- Left / Center Column: Interactive Tabletop Grid Map -->
-    <section id="map-column" class="lg:col-span-8 flex flex-col gap-4">
+    <section id="map-column" class="lg:col-span-8 min-w-0 flex flex-col gap-4">
       ${renderCombatInitiativeBarHtml()}
       <div class="theme-card rounded-2xl p-4 shadow-2xl border">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -863,8 +936,8 @@ export function renderVttAppHtml(
             <div class="pt-2 space-y-2">
               <div id="creator-map-authoring-box" class="hidden space-y-2 border-b border-amber-500/30 pb-2 mb-2">
                 <div class="text-[11px] font-extrabold text-amber-400 uppercase tracking-wider">👑 Creator / Admin Map &amp; One-Shot Studio</div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <select id="campaign-select" onchange="switchCampaign(this.value)" class="theme-input border rounded-lg px-2 py-1 text-xs text-amber-300">
+                <div class="flex flex-wrap items-center gap-2 max-w-full min-w-0">
+                  <select id="campaign-select" onchange="switchCampaign(this.value)" class="theme-input border rounded-lg px-2 py-1 text-xs text-amber-300 max-w-full min-w-0">
                     <option value="camp-goblin-bakery">🧁 The Goblin Bakery Heist</option>
                     <option value="camp-clockwork-treehouse">⚙️ The Clockwork Treehouse</option>
                     <option value="camp-starlight-otter">🦦 Voyage of the Starlight Otter</option>
@@ -878,10 +951,10 @@ export function renderVttAppHtml(
                 </div>
                 ${renderTabletopToolsControlsHtml()}
                 <!-- Custom Unraid Token Drop Folder Bar -->
-                <div id="custom-tokens-bar" class="mt-1 pt-2 border-t border-slate-700/40 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div class="flex flex-wrap items-center gap-2">
+                <div id="custom-tokens-bar" class="mt-1 pt-2 border-t border-slate-700/40 flex flex-wrap items-center justify-between gap-2 text-xs max-w-full min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 max-w-full min-w-0">
                     <span class="font-bold text-purple-400">📂 Unraid Custom Tokens:</span>
-                    <select id="select-custom-token" class="theme-input border rounded-lg px-2 py-1 text-xs">
+                    <select id="select-custom-token" class="theme-input border rounded-lg px-2 py-1 text-xs max-w-full min-w-0">
                       <option value="">Scanning /app/data/custom-tokens...</option>
                     </select>
                     <button onclick="spawnSelectedCustomToken()" class="px-2.5 py-1 rounded-lg font-bold bg-purple-600 hover:bg-purple-500 text-white shadow-sm">➕ Spawn on Map</button>
@@ -891,23 +964,29 @@ export function renderVttAppHtml(
                   <span class="text-[11px] text-slate-400">Drop PNG/SVG/WebP files into <code class="text-amber-300">/app/data/custom-tokens</code></span>
                 </div>
                 <!-- Foundry Ground Textures & Scenery Prop Stamp Studio (Admin / Creator Only) -->
-                <div id="creator-map-props-studio" class="mt-1 pt-2 border-t border-amber-500/25 space-y-1.5 text-xs">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex flex-wrap items-center gap-2">
+                <div id="creator-map-props-studio" class="mt-1 pt-2 border-t border-amber-500/25 space-y-1.5 text-xs max-w-full min-w-0">
+                  <div class="flex flex-wrap items-center justify-between gap-2 max-w-full min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 max-w-full min-w-0">
                       <span class="font-bold text-emerald-300">🌲 Foundry Map Scenery &amp; Ground:</span>
-                      <select id="select-ground-tile-theme" onchange="setCreatorGroundTileTheme(this.value)" class="theme-input border rounded-lg px-2 py-1 text-xs">
+                      <select id="select-ground-tile-theme" onchange="setCreatorGroundTileTheme(this.value)" class="theme-input border rounded-lg px-2 py-1 text-xs max-w-full min-w-0">
                         <option value="BAKERY_FLOOR">🪨 Warm Hearth Sandstone</option>
+                        <option value="TAVERN_PLANKS">🍺 Oak Tavern Floorboards</option>
                         <option value="TREEHOUSE_WOOD">🪵 Cedar Treehouse Planks</option>
                         <option value="STARLIGHT_DECK">✨ Celestial Slate &amp; Brass</option>
                         <option value="FOREST_GRASS">🌿 Emerald Forest Grass</option>
+                        <option value="CASTLE_COURTYARD">🛡️ Castle Cobblestones</option>
                         <option value="DUNGEON_STONE">🏰 Crypt Ashlar Flagstone</option>
                         <option value="CAVERN_DIRT">🏜️ Packed Cavern Dirt &amp; Gravel</option>
+                        <option value="WATER_RIVER">🌊 Sapphire River &amp; Stream</option>
+                        <option value="SNOW_TUNDRA">❄️ Frost Snow &amp; Tundra</option>
+                        <option value="SAND_DESERT">🏜️ Desert Sand &amp; Dunes</option>
+                        <option value="LAVA_MAGMA">🌋 Basalt &amp; Glowing Magma</option>
                       </select>
                     </div>
                     <span id="creator-stamp-status" class="text-[11px] text-slate-400">Pick a prop &amp; click board to stamp</span>
                   </div>
-                  <div class="flex flex-wrap items-center gap-2">
-                    <select id="select-creator-map-prop" class="theme-input border rounded-lg px-2 py-1 text-xs">
+                  <div class="flex flex-wrap items-center gap-2 max-w-full min-w-0">
+                    <select id="select-creator-map-prop" class="theme-input border rounded-lg px-2 py-1 text-xs max-w-full min-w-0">
                       <optgroup label="🌳 Trees, Branches &amp; Nature">
                         <option value="treeOakCanopy">🌳 Ancient Oak Canopy (2x2)</option>
                         <option value="treePineCluster">🌲 Evergreen Pine Tree (2x2)</option>
@@ -915,6 +994,32 @@ export function renderVttAppHtml(
                         <option value="branchFallenLog">🌿 Fallen Mossy Log &amp; Branches</option>
                         <option value="boulderMossy">🪨 Craggy Mossy Boulder</option>
                         <option value="bushBerryThicket">🫐 Wild Berry Bush Thicket</option>
+                        <option value="natureWoodenFence">🚧 Split-Rail Wooden Fence</option>
+                      </optgroup>
+                      <optgroup label="🌊 Water &amp; Crossings">
+                        <option value="waterWoodenBridge">🌉 Wooden Timber Bridge</option>
+                        <option value="waterStoneBridge">🌉 Arched Stone Bridge</option>
+                        <option value="waterPondPool">💧 Forest Pond &amp; Lily Pads</option>
+                        <option value="waterStoneWell">🪣 Village Stone Wishing Well</option>
+                        <option value="waterRowboatDock">🚣 Wooden Rowboat &amp; Oars</option>
+                      </optgroup>
+                      <optgroup label="🏰 Dungeon &amp; Ruins">
+                        <option value="dungeonStonePillar">🏛️ Carved Stone Pillar</option>
+                        <option value="dungeonIronGrate">🕸️ Iron Cell Sewer Grate</option>
+                        <option value="dungeonStoneAltar">⛩️ Sacred Stone Shrine Altar</option>
+                        <option value="dungeonStairsDown">🪜 Descending Stone Stairs</option>
+                        <option value="dungeonRubblePile">🪨 Collapsed Rubble Pile</option>
+                        <option value="dungeonTreasureHoard">🪙 Glittering Gold &amp; Gem Hoard</option>
+                      </optgroup>
+                      <optgroup label="🍺 Tavern, Village &amp; Crafts">
+                        <option value="villageTavernBar">🍺 Oak Tavern Bar Counter</option>
+                        <option value="villageHearthFireplace">🔥 Blazing Hearth Fireplace</option>
+                        <option value="villageAlchemyDesk">⚗️ Alchemist Flasks &amp; Spellbook</option>
+                        <option value="villageWeaponRack">⚔️ Armory Weapon &amp; Shield Rack</option>
+                        <option value="villageWovenRug">🧶 Ornate Woven Tavern Rug</option>
+                        <option value="villageMarketStall">🎪 Striped Village Market Stall</option>
+                        <option value="villageWoodenCart">🛒 Merchant Supply Wagon Cart</option>
+                        <option value="villageAnvilForge">⚒️ Blacksmith Forge &amp; Anvil</option>
                       </optgroup>
                       <optgroup label="🪑 Furniture &amp; Hearth">
                         <option value="furnitureOakTable">🍽️ Long Oak Banquet Table</option>
@@ -929,6 +1034,11 @@ export function renderVttAppHtml(
                         <option value="lightWallSconce">🏮 Wall Torch Sconce</option>
                         <option value="lightChandelier">🕯️ Iron Wheel Chandelier</option>
                         <option value="lightLanternPost">🔦 Brass Street Lantern</option>
+                      </optgroup>
+                      <optgroup label="✨ Arcane &amp; Luminous Flora">
+                        <option value="arcanePortalCircle">🌀 Glowing Astral Portal Circle</option>
+                        <option value="arcaneGlowingCrystals">💎 Luminous Mana Crystals</option>
+                        <option value="natureGlowingMushrooms">🍄 Bioluminescent Fairy Mushrooms</option>
                       </optgroup>
                       <optgroup label="⛺ Camp Gear &amp; Supplies">
                         <option value="campTent">⛺ Explorer Canvas Tent</option>
@@ -956,10 +1066,10 @@ export function renderVttAppHtml(
               ${renderLightingControlsHtml()}
               ${renderAtmosphereControlsHtml()}
               <!-- Multi-Tier DM Voice TTS Controls (Local Neural GPU -> Cloud AI -> Browser Natural Fallback) -->
-              <div id="tts-voice-controls-box" class="mt-2 pt-2 border-t border-slate-700/40 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div class="flex flex-wrap items-center gap-2">
+              <div id="tts-voice-controls-box" class="mt-2 pt-2 border-t border-slate-700/40 flex flex-wrap items-center justify-between gap-2 text-xs max-w-full min-w-0">
+                <div class="flex flex-wrap items-center gap-2 max-w-full min-w-0">
                   <span class="font-bold text-emerald-300">🎙️ DM Voice TTS:</span>
-                  <select id="select-tts-mode" onchange="onUserTtsPrefsChange()" class="theme-input border rounded-lg px-2 py-1 text-xs" title="Choose preferred Voice Engine (falls back automatically if unavailable)">
+                  <select id="select-tts-mode" onchange="onUserTtsPrefsChange()" class="theme-input border rounded-lg px-2 py-1 text-xs max-w-full min-w-0" title="Choose preferred Voice Engine (falls back automatically if unavailable)">
                     <option value="AUTO">✨ Auto Cascade (GPU → Cloud → Browser)</option>
                     <option value="LOCAL_NEURAL">🖥️ Local GPU Neural (Kokoro / Unraid)</option>
                     <option value="CLOUD_AI">☁️ Cloud AI Neural Voice</option>
@@ -1059,7 +1169,7 @@ export function renderVttAppHtml(
     </section>
 
     <!-- Right Column: Context-Aware Panel (GM Co-Pilot Sidebar OR Kid Tablet Action Controller) -->
-    <aside id="side-column" class="lg:col-span-4 flex flex-col gap-4">
+    <aside id="side-column" class="lg:col-span-4 min-w-0 flex flex-col gap-4">
       <!-- PANEL A: GM AI Co-Pilot & Sibling Spotlight Tracker -->
       <div id="gm-copilot-panel" class="theme-card rounded-2xl p-4 flex flex-col gap-3 border">
         <div class="flex items-center justify-between">
@@ -1075,9 +1185,9 @@ export function renderVttAppHtml(
           Kids trying something wild? Type what they asked:
         </p>
 
-        <div class="flex gap-2">
-          <input id="gm-improv-input" type="text" placeholder="e.g. Can we feed the goblin our cookie?" class="flex-1 theme-input border rounded-xl px-3 py-2 text-xs" />
-          <button onclick="askAiCoPilot()" class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold whitespace-nowrap shadow">
+        <div class="flex flex-wrap sm:flex-nowrap gap-2 max-w-full min-w-0">
+          <input id="gm-improv-input" type="text" placeholder="e.g. Can we feed the goblin our cookie?" class="flex-1 min-w-0 w-full sm:w-auto theme-input border rounded-xl px-3 py-2 text-xs" />
+          <button onclick="askAiCoPilot()" class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold whitespace-nowrap shadow shrink-0">
             ✨ Help Me GM!
           </button>
         </div>
@@ -4156,6 +4266,12 @@ export function renderVttAppHtml(
         FOREST_GRASS: "bg-forest-grass",
         DUNGEON_STONE: "bg-dungeon-stone",
         CAVERN_DIRT: "bg-cavern-dirt",
+        WATER_RIVER: "bg-water-river",
+        CASTLE_COURTYARD: "bg-castle-courtyard",
+        TAVERN_PLANKS: "bg-tavern-planks",
+        SNOW_TUNDRA: "bg-snow-tundra",
+        SAND_DESERT: "bg-sand-desert",
+        LAVA_MAGMA: "bg-lava-magma",
       };
       const groundThemeTileUrlMap = {
         BAKERY_FLOOR: "/assets/tiles/tile-bakery-floor.svg",
@@ -4164,6 +4280,12 @@ export function renderVttAppHtml(
         FOREST_GRASS: "/assets/tiles/tile-forest-grass.svg",
         DUNGEON_STONE: "/assets/tiles/tile-dungeon-stone.svg",
         CAVERN_DIRT: "/assets/tiles/tile-cavern-dirt.svg",
+        WATER_RIVER: "/assets/tiles/tile-water-river.svg",
+        CASTLE_COURTYARD: "/assets/tiles/tile-castle-courtyard.svg",
+        TAVERN_PLANKS: "/assets/tiles/tile-tavern-planks.svg",
+        SNOW_TUNDRA: "/assets/tiles/tile-snow-tundra.svg",
+        SAND_DESERT: "/assets/tiles/tile-sand-desert.svg",
+        LAVA_MAGMA: "/assets/tiles/tile-lava-magma.svg",
       };
       const defaultBgClass =
         (state.groundTileTheme && groundThemeClassMap[state.groundTileTheme]) ||

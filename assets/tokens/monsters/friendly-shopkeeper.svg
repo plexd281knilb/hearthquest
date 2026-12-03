@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="shopkeepHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#d97706"/>
+    </radialGradient>
+  </defs>
+  <circle cx="128" cy="128" r="122" fill="#451a03" stroke="url(#shopkeepHalo)" stroke-width="8"/>
+  <circle cx="128" cy="128" r="110" fill="#0f172a" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="5 3"/>
+  
+  <circle cx="128" cy="134" r="48" fill="#fed7aa" stroke="#92400e" stroke-width="3"/>
+  <rect x="82" y="168" width="92" height="36" rx="14" fill="#059669" stroke="#064e3b" stroke-width="3"/>
+  <circle cx="110" cy="126" r="6" fill="#451a03"/><circle cx="146" cy="126" r="6" fill="#451a03"/>
+  <path d="M 108 148 Q 128 164 148 148" fill="none" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="128" cy="84" rx="52" ry="18" fill="#d97706" stroke="#78350f" stroke-width="3"/>
+
+</svg>

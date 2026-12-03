@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="ppWater" cx="45%" cy="45%" r="55%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="65%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0c4a6e"/></radialGradient>
+  </defs>
+  <ellipse cx="64" cy="64" rx="56" ry="44" fill="#65a30d" opacity="0.55" stroke="#365314" stroke-width="2"/>
+  <ellipse cx="64" cy="64" rx="50" ry="38" fill="url(#ppWater)" stroke="#082f49" stroke-width="2"/>
+  <path d="M 38 56 Q 60 44 86 58" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  <path d="M 46 76 Q 68 84 90 70" fill="none" stroke="#7dd3fc" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+  <!-- Lily Pads & Lotus -->
+  <circle cx="40" cy="48" r="8" fill="#16a34a" stroke="#14532d" stroke-width="1.5"/>
+  <polygon points="40,48 48,44 48,52" fill="#0284c7"/>
+  <circle cx="86" cy="74" r="9" fill="#22c55e" stroke="#14532d" stroke-width="1.5"/>
+  <circle cx="84" cy="72" r="4" fill="#f472b6" stroke="#be185d" stroke-width="1"/>
+  <!-- Shore Stones -->
+  <circle cx="18" cy="64" r="6" fill="#64748b" stroke="#1e293b" stroke-width="1.2"/>
+  <circle cx="110" cy="56" r="7" fill="#94a3b8" stroke="#1e293b" stroke-width="1.2"/>
+  <circle cx="96" cy="96" r="5" fill="#64748b" stroke="#1e293b" stroke-width="1.2"/>
+</svg>

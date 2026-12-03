@@ -1681,6 +1681,8 @@ export function createDefaultMapPropsForTheme(
       { id: uid("cauldron", 13), propKey: "campCauldronPot", label: props.campCauldronPot.name, category: "CAMP", assetPath: props.campCauldronPot.path, gridX: z2.gridX + 1.1, gridY: 3.9, widthSq: 1.0, heightSq: 1.0, zLayer: "OBJECT", lightRadius: 2.6, lightColor: "#fb923c" },
       { id: uid("skel", 14), propKey: "bonesSkeletonRemains", label: props.bonesSkeletonRemains.name, category: "BONES", assetPath: props.bonesSkeletonRemains.path, gridX: z2.gridX + Math.max(0.8, z2.width - 1.35), gridY: 4.75, widthSq: 1.2, heightSq: 0.95, rotationDeg: 18, zLayer: "FLOOR" },
       { id: uid("sconce", 15), propKey: "lightWallSconce", label: props.lightWallSconce.name, category: "LIGHT_FIXTURE", assetPath: props.lightWallSconce.path, gridX: z2.gridX + Math.max(0.4, z2.width - 0.95), gridY: 0.2, widthSq: 0.85, heightSq: 0.85, zLayer: "OBJECT", lightRadius: 2.9, lightColor: "#fbbf24" },
+      { id: uid("bridge", 16), propKey: "waterWoodenBridge", label: props.waterWoodenBridge.name, category: "WATER", assetPath: props.waterWoodenBridge.path, gridX: Math.max(0.2, z1.gridX - 0.9), gridY: 2.5, widthSq: 1.8, heightSq: 1.0, zLayer: "FLOOR" },
+      { id: uid("shroom", 17), propKey: "natureGlowingMushrooms", label: props.natureGlowingMushrooms.name, category: "ARCANE", assetPath: props.natureGlowingMushrooms.path, gridX: z2.gridX + 0.2, gridY: 4.5, widthSq: 1.0, heightSq: 1.0, zLayer: "OBJECT", lightRadius: 2.5, lightColor: "#34d399" },
     ];
   }
 
@@ -1698,6 +1700,8 @@ export function createDefaultMapPropsForTheme(
       { id: uid("braz2", 10), propKey: "lightStandingBrazier", label: props.lightStandingBrazier.name, category: "LIGHT_FIXTURE", assetPath: props.lightStandingBrazier.path, gridX: z2.gridX + Math.max(0.7, z2.width - 1.15), gridY: 0.25, widthSq: 0.95, heightSq: 0.95, zLayer: "OBJECT", lightRadius: 3.2, lightColor: "#f59e0b" },
       { id: uid("bones", 11), propKey: "bonesPileSkulls", label: props.bonesPileSkulls.name, category: "BONES", assetPath: props.bonesPileSkulls.path, gridX: z2.gridX + 0.35, gridY: 4.75, widthSq: 0.95, heightSq: 0.95, zLayer: "FLOOR" },
       { id: uid("pack", 12), propKey: "campBackpackSupplies", label: props.campBackpackSupplies.name, category: "CAMP", assetPath: props.campBackpackSupplies.path, gridX: z2.gridX + Math.max(0.6, z2.width - 1.05), gridY: 4.7, widthSq: 0.85, heightSq: 0.85, zLayer: "FLOOR" },
+      { id: uid("portal", 13), propKey: "arcanePortalCircle", label: props.arcanePortalCircle.name, category: "ARCANE", assetPath: props.arcanePortalCircle.path, gridX: z1.gridX + 0.7, gridY: 2.1, widthSq: 1.7, heightSq: 1.7, zLayer: "FLOOR", lightRadius: 4.0, lightColor: "#38bdf8" },
+      { id: uid("crys", 14), propKey: "arcaneGlowingCrystals", label: props.arcaneGlowingCrystals.name, category: "ARCANE", assetPath: props.arcaneGlowingCrystals.path, gridX: z2.gridX + 1.1, gridY: 2.3, widthSq: 1.1, heightSq: 1.1, zLayer: "OBJECT", lightRadius: 3.0, lightColor: "#22d3ee" },
     ];
   }
 
@@ -1717,6 +1721,8 @@ export function createDefaultMapPropsForTheme(
     { id: uid("braz", 12), propKey: "lightStandingBrazier", label: props.lightStandingBrazier.name, category: "LIGHT_FIXTURE", assetPath: props.lightStandingBrazier.path, gridX: z2.gridX + Math.max(0.8, z2.width - 1.1), gridY: 0.25, widthSq: 0.95, heightSq: 0.95, zLayer: "OBJECT", lightRadius: 3.4, lightColor: "#f59e0b" },
     { id: uid("bones", 13), propKey: "bonesPileSkulls", label: props.bonesPileSkulls.name, category: "BONES", assetPath: props.bonesPileSkulls.path, gridX: z2.gridX + 0.25, gridY: 4.8, widthSq: 0.95, heightSq: 0.95, zLayer: "FLOOR" },
     { id: uid("skel", 14), propKey: "bonesSkeletonRemains", label: props.bonesSkeletonRemains.name, category: "BONES", assetPath: props.bonesSkeletonRemains.path, gridX: z2.gridX + Math.max(0.9, z2.width - 1.3), gridY: 4.75, widthSq: 1.2, heightSq: 0.95, rotationDeg: -12, zLayer: "FLOOR" },
+    { id: uid("rug", 15), propKey: "villageWovenRug", label: props.villageWovenRug.name, category: "VILLAGE", assetPath: props.villageWovenRug.path, gridX: z0.gridX + 1.35, gridY: 2.2, widthSq: 1.8, heightSq: 1.35, zLayer: "FLOOR" },
+    { id: uid("hearth", 16), propKey: "villageHearthFireplace", label: props.villageHearthFireplace.name, category: "VILLAGE", assetPath: props.villageHearthFireplace.path, gridX: z1.gridX + 1.1, gridY: 4.8, widthSq: 1.5, heightSq: 0.95, zLayer: "OBJECT", lightRadius: 3.6, lightColor: "#fb923c" },
   ];
 }
 

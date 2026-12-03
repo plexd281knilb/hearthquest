@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs><filter id="pShad" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="1.5" dy="2.5" stdDeviation="2.5" flood-color="#020617" flood-opacity="0.55"/></filter><radialGradient id="wellDeep" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#0284c7"/><stop offset="65%" stop-color="#082f49"/><stop offset="100%" stop-color="#020617"/></radialGradient></defs>
+  <g filter="url(#pShad)">
+    <circle cx="64" cy="66" r="42" fill="#64748b" stroke="#0f172a" stroke-width="2.5"/>
+    <circle cx="64" cy="66" r="38" fill="none" stroke="#94a3b8" stroke-width="4" stroke-dasharray="16 4"/>
+    <circle cx="64" cy="66" r="27" fill="url(#wellDeep)" stroke="#0f172a" stroke-width="2"/>
+    <path d="M 50 64 Q 62 56 76 66" fill="none" stroke="#38bdf8" stroke-width="1.8" opacity="0.6"/>
+    <!-- Timber Roof Beam & Bucket Handle -->
+    <rect x="18" y="60" width="92" height="12" rx="3" fill="#92400e" stroke="#451a03" stroke-width="1.8"/>
+    <rect x="20" y="52" width="12" height="28" rx="3" fill="#78350f" stroke="#291202" stroke-width="1.5"/>
+    <rect x="96" y="52" width="12" height="28" rx="3" fill="#78350f" stroke="#291202" stroke-width="1.5"/>
+    <circle cx="64" cy="66" r="8" fill="#b45309" stroke="#291202" stroke-width="1.5"/>
+  </g>
+</svg>

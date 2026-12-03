@@ -261,7 +261,11 @@ export type MapPropCategory =
   | "LIGHT_FIXTURE"
   | "CAMP"
   | "BONES"
-  | "BRANCH";
+  | "BRANCH"
+  | "WATER"
+  | "DUNGEON"
+  | "VILLAGE"
+  | "ARCANE";
 
 export type MapPropZLayer = "FLOOR" | "OBJECT" | "CANOPY";
 
@@ -271,7 +275,13 @@ export type GroundTileTheme =
   | "STARLIGHT_DECK"
   | "FOREST_GRASS"
   | "DUNGEON_STONE"
-  | "CAVERN_DIRT";
+  | "CAVERN_DIRT"
+  | "WATER_RIVER"
+  | "CASTLE_COURTYARD"
+  | "TAVERN_PLANKS"
+  | "SNOW_TUNDRA"
+  | "SAND_DESERT"
+  | "LAVA_MAGMA";
 
 export interface MapPropPlacement {
   id: string;

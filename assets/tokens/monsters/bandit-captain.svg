@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <radialGradient id="banditHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fca5a5"/><stop offset="100%" stop-color="#7f1d1d"/>
+    </radialGradient>
+  </defs>
+  <circle cx="128" cy="128" r="122" fill="#450a0a" stroke="url(#banditHalo)" stroke-width="8"/>
+  <circle cx="128" cy="128" r="110" fill="#0f172a" stroke="#f87171" stroke-width="2.5" stroke-dasharray="5 3"/>
+  
+  <circle cx="128" cy="132" r="50" fill="#f5d0a9" stroke="#78350f" stroke-width="3"/>
+  <path d="M 68 92 Q 128 36 188 92 Z" fill="#991b1b" stroke="#450a0a" stroke-width="3"/>
+  <rect x="64" y="88" width="128" height="14" rx="6" fill="#7f1d1d" stroke="#f59e0b" stroke-width="2"/>
+  <circle cx="110" cy="126" r="6" fill="#0f172a"/>
+  <circle cx="146" cy="126" r="10" fill="#0f172a"/><line x1="126" y1="116" x2="174" y2="132" stroke="#0f172a" stroke-width="3"/>
+  <path d="M 102 156 Q 128 170 154 156" fill="none" stroke="#451a03" stroke-width="4" stroke-linecap="round"/>
+
+</svg>
