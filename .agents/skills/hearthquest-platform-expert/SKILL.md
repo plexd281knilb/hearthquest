@@ -30,6 +30,6 @@ description: Full-stack platform architecture guide for HearthQuest. Covers Node
 
 ## 5. Build Currency Stamp
 <!-- HEARTHQUEST_SKILL_BUILD_STAMP:START -->
-- **Last Verified Build**: `v0.1.35` (Build `#36`)
-- **Updated At**: `2026-12-03T17:16:02.800Z`
+- **Last Verified Build**: `v0.1.36` (Build `#37`)
+- **Updated At**: `2026-12-03T22:30:36.725Z`
 <!-- HEARTHQUEST_SKILL_BUILD_STAMP:END -->

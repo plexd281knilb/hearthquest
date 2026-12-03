@@ -348,7 +348,7 @@ export function renderTokenForgeModalHtml(): string {
   return `
   <!-- FOUNDRY-STYLE ACTOR & TOKEN FORGE MODAL -->
   <div id="token-forge-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="theme-card border-2 border-amber-400 rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+    <div class="theme-card border-2 border-amber-400 rounded-xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-700/40 pb-3">
         <div>
           <h3 class="text-lg font-extrabold text-amber-400">⚒️ Foundry Actor &amp; Token Forge</h3>

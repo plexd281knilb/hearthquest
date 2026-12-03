@@ -413,7 +413,7 @@ export function renderGoogleSetupGuideHtml(params: {
   </style>
 </head>
 <body class="min-h-dvh bg-slate-950 text-slate-100 flex items-center justify-center p-4">
-  <div class="gs-card w-full max-w-lg bg-slate-900 border-2 border-amber-500/60 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+  <div class="gs-card w-full max-w-lg bg-slate-900 border-2 border-amber-500/60 rounded-xl p-5 sm:p-6 shadow-2xl space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h1 class="text-lg font-extrabold text-amber-400 flex items-center gap-2">
         <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg>

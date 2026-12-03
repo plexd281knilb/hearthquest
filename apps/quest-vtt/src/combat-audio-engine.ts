@@ -20,7 +20,7 @@ export function renderCombatInitiativeBarHtml(): string {
       </button>
     </div>
     <div id="combat-entries-list" class="flex-1 flex items-center gap-2 overflow-x-auto py-0.5 min-h-[38px]">
-      <span class="text-xs text-slate-400 italic">Peaceful exploration (capped by character speed per move) — press Roll Initiative for Turn Order.</span>
+      <span class="text-xs text-slate-400">Peaceful exploration (capped by character speed per move) — press Roll Initiative for Turn Order.</span>
     </div>
     <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
       <button onclick="combatAction('ROLL_INITIATIVE')" class="text-xs px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold shadow-sm transition">
@@ -199,7 +199,7 @@ export function renderCombatAndAmbientAudioScript(): string {
     "  }",
     "  if (!listEl) return;",
     "  if (!combat || !combat.isActive || !combat.entries || combat.entries.length === 0) {",
-    "    listEl.innerHTML = '<span class=\"text-xs text-slate-400 italic\">Exploration mode (each move capped at hero speed) — click Roll Initiative to lock into Turn Order.</span>';",
+    "    listEl.innerHTML = '<span class=\"text-xs text-slate-400\">Exploration mode (each move capped at hero speed) — click Roll Initiative to lock into Turn Order.</span>';",
     "    if (roundEl) roundEl.classList.add('hidden');",
     "    if (moveEl) moveEl.classList.add('hidden');",
     "    if (prevBtn) prevBtn.classList.add('hidden');",

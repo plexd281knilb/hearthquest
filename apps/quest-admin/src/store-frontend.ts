@@ -4,11 +4,14 @@
  * `orders`, `households`, and `lore_registry`.
  */
 
-import { getBuildMetadata } from "@hearthquest/shared-types";
+import { escapeHtml, getBuildMetadata, sanitizeHttpUrl } from "@hearthquest/shared-types";
 import { getStoreCatalog, getTrialEncounterOverview } from "./store-backend";
 
 export function renderStorefrontHtml(initialPartyLevel = 2): string {
   const buildMeta = getBuildMetadata();
+  const configuredAdminUrl = sanitizeHttpUrl(process.env.PUBLIC_ADMIN_URL || "");
+  const adminHref = configuredAdminUrl || "/";
+  const isExternalAdmin = Boolean(configuredAdminUrl);
   const catalog = getStoreCatalog(initialPartyLevel);
   const trialEncounter = getTrialEncounterOverview();
   const serializedCatalog = JSON.stringify(catalog).replace(/</g, "\\u003c");
@@ -24,11 +27,37 @@ export function renderStorefrontHtml(initialPartyLevel = 2): string {
   <title>HearthQuest Store — Starter Boxes, Monthly Chapter Envelopes & Level-Scaled One-Shots</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate icon" type="image/png" href="/assets/hearthquest-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root { color-scheme: light; }
+    :root { color-scheme: light; --radius: 0.5rem; }
     *, *::before, *::after { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; min-height: 100vh; min-height: 100dvh; }
+    html, body { overflow-x: clip; max-width: 100%; }
+    body { margin: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; min-height: 100vh; min-height: 100dvh; }
+    h1, h2, h3 { text-wrap: balance; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    button, a, [role="button"] { touch-action: manipulation; }
+    :focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
     .min-h-screen, .min-h-dvh { min-height: 100vh; min-height: 100dvh; }
     .hidden { display: none !important; }
     .backdrop-blur, .backdrop-blur-sm { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
@@ -126,7 +155,7 @@ export function renderStorefrontHtml(initialPartyLevel = 2): string {
   <header class="store-header sticky top-0 z-40 border-b border-amber-200 bg-white/95 backdrop-blur px-6 py-3.5 shadow-sm">
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <span class="text-3xl">🛡️</span>
+        <svg class="w-7 h-7 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         <div>
           <div class="flex items-center gap-2">
             <span class="text-lg font-black tracking-tight text-amber-800">HearthQuest Store</span>
@@ -151,7 +180,7 @@ export function renderStorefrontHtml(initialPartyLevel = 2): string {
         <a href="#subscriptions" class="hover:text-amber-600 transition">📬 Monthly ($5–$19)</a>
         <a href="#one-shots" class="hover:text-amber-600 transition">⚡ One-Shots ($4)</a>
         <a href="#track-order" class="hover:text-amber-600 transition">🔍 Track Order</a>
-        <a href="/" class="px-2.5 py-1.5 rounded-lg border border-stone-300 hover:bg-stone-100 text-stone-700 store-card">⚙️ Operator Admin</a>
+        <a href="${escapeHtml(adminHref)}"${isExternalAdmin ? ' target="_blank" rel="noopener noreferrer"' : ""} class="px-2.5 py-1.5 rounded-lg border border-stone-300 hover:bg-stone-100 text-stone-700 store-card">Operator Admin</a>
         <button onclick="toggleStoreTheme()" id="store-theme-btn" class="px-2.5 py-1.5 rounded-lg border border-stone-300 hover:bg-stone-100 text-stone-700 store-card">
           ☀️ Light
         </button>
@@ -165,7 +194,7 @@ export function renderStorefrontHtml(initialPartyLevel = 2): string {
 
   <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-8 space-y-12">
     <!-- Hero Showcase -->
-    <section class="rounded-3xl bg-gradient-to-br from-amber-900 via-stone-900 to-stone-950 text-white p-8 md:p-10 shadow-xl border border-amber-500/30 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+    <section class="rounded-xl bg-gradient-to-br from-amber-900 via-stone-900 to-stone-950 text-white p-8 md:p-10 shadow-xl border border-amber-500/30 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
       <div class="lg:col-span-8 space-y-4">
         <span class="inline-block px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-extrabold uppercase tracking-wider border border-amber-400/30">
           Hybrid Physical + Digital Tabletop
@@ -210,7 +239,7 @@ export function renderStorefrontHtml(initialPartyLevel = 2): string {
     </section>
 
     <!-- 0. Interactive Free First Encounter Demo (Play Free -> Pay to Continue) -->
-    <section id="try-free" class="store-card rounded-3xl bg-white border-2 border-emerald-400/70 p-6 md:p-8 shadow-md space-y-5">
+    <section id="try-free" class="store-card rounded-xl bg-white border-2 border-emerald-400/70 p-6 md:p-8 shadow-md space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase tracking-wider">Free Interactive Sample • Encounter 1 of 3</span>
@@ -317,7 +346,7 @@ export function renderStorefrontHtml(initialPartyLevel = 2): string {
     </section>
 
     <!-- 3. Dynamic Party-Level-Scaled One-Shot Store Shelf -->
-    <section id="one-shots" class="store-card rounded-3xl bg-white border border-amber-200 p-6 md:p-8 shadow-sm space-y-5">
+    <section id="one-shots" class="store-card rounded-xl bg-white border border-amber-200 p-6 md:p-8 shadow-sm space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
         <h2 class="text-2xl font-black text-amber-900 mt-1">3. Print-at-Home Party-Level-Scaled One-Shots ($4 — Zero Shipping)</h2>
@@ -333,7 +362,7 @@ export function renderStorefrontHtml(initialPartyLevel = 2): string {
     </section>
 
     <!-- 4. Self-Service Order Tracking & Printable Kit Portal -->
-    <section id="track-order" class="store-card rounded-3xl bg-white border border-stone-200 p-6 md:p-8 shadow-sm space-y-4">
+    <section id="track-order" class="store-card rounded-xl bg-white border border-stone-200 p-6 md:p-8 shadow-sm space-y-4">
       <div>
         <h2 class="text-xl font-black text-amber-900">🔍 Track Your Physical Shipment &amp; Recover License Keys</h2>
         <p class="text-xs text-stone-600 store-muted">Enter your Order ID and checkout email to view USPS/Print-on-Demand fulfillment progress and open your Printable Home Kit.</p>
@@ -492,7 +521,7 @@ export function renderStorefrontHtml(initialPartyLevel = 2): string {
         ).join("");
         const isDiy = !pkg.includesPhysicalDiceSet && !pkg.includesDryEraseGrid;
         return \`
-          <div class="store-card rounded-3xl bg-white border \${pkg.includesHardcoverKeepsake ? 'border-amber-400 shadow-md ring-2 ring-amber-400/20' : isDiy ? 'border-sky-300 shadow-sm' : 'border-stone-200 shadow-sm'} p-6 flex flex-col justify-between gap-4">
+          <div class="store-card rounded-xl bg-white border \${pkg.includesHardcoverKeepsake ? 'border-amber-400 shadow-md ring-2 ring-amber-400/20' : isDiy ? 'border-sky-300 shadow-sm' : 'border-stone-200 shadow-sm'} p-6 flex flex-col justify-between gap-4">
             <div class="space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase \${isDiy ? 'bg-sky-100 text-sky-800' : 'bg-amber-100 text-amber-800'}">\${isDiy ? '🖨️ Print-at-Home ($0 Shipping)' : '📦 Shipped Box'}</span>
@@ -522,7 +551,7 @@ export function renderStorefrontHtml(initialPartyLevel = 2): string {
 
       const subGrid = document.getElementById("subscriptions-grid");
       subGrid.innerHTML = catalog.subscriptions.map((plan) => \`
-        <div class="store-card rounded-3xl bg-white border \${plan.tier === 'GAME_IN_A_BOX_PRO' ? 'border-amber-400 shadow-md' : 'border-stone-200 shadow-sm'} p-6 flex flex-col justify-between gap-4">
+        <div class="store-card rounded-xl bg-white border \${plan.tier === 'GAME_IN_A_BOX_PRO' ? 'border-amber-400 shadow-md' : 'border-stone-200 shadow-sm'} p-6 flex flex-col justify-between gap-4">
           <div class="space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black uppercase">\${escStoreHtml(plan.badge)}</span>

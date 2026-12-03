@@ -14,7 +14,9 @@ import {
   getOrCreateRuntimeSecret,
   isHttpsRequest,
   isSafeServiceProbeUrl,
+  renderHearthQuestErrorPageHtml,
   safeParseRequestUrl,
+  sanitizeHttpUrl,
 } from "@hearthquest/shared-types";
 import { SRD_51_CC_BY_40_ATTRIBUTION } from "@hearthquest/srd-rules";
 import {
@@ -157,6 +159,7 @@ export function renderAdminHtml(
   const storeSnap = authorizedAdmin ? rawSnap : redactAdminStore(rawSnap);
   const serializedStore = JSON.stringify(storeSnap).replace(/</g, "\\u003c");
   const isLiveStripe = storeSnap.paymentGatewayMode === "STRIPE_LIVE";
+  const publicVttHref = sanitizeHttpUrl(process.env.PUBLIC_VTT_URL || "") || "http://localhost:3000";
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -169,9 +172,36 @@ export function renderAdminHtml(
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%231e1b4b' stroke='%23f59e0b' stroke-width='6'/%3E%3Cpath d='M50 18 C70 18 80 24 80 50 C80 72 64 84 50 90 C36 84 20 72 20 50 C20 24 30 18 50 18 Z' fill='%230f172a' stroke='%23fbbf24' stroke-width='4'/%3E%3Cpath d='M50 32 C58 44 68 52 66 68 C64 80 54 82 50 82 C46 82 36 80 34 68 C32 52 42 44 50 32 Z' fill='%23ea580c'/%3E%3Cpath d='M50 44 C54 52 60 58 58 70 C56 78 52 80 50 80 C48 80 44 78 42 70 C40 58 46 52 50 44 Z' fill='%23fde047'/%3E%3C/svg%3E" />
   <link rel="alternate icon" type="image/png" href="/assets/hearthquest-icon.png" />
   <link rel="apple-touch-icon" href="/assets/hearthquest-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root { color-scheme: dark; }
+    :root { color-scheme: dark; --radius: 0.5rem; }
+    html, body { overflow-x: clip; max-width: 100%; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    h1, h2, h3 { text-wrap: balance; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    button, a, [role="button"] { touch-action: manipulation; }
+    :focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
     .hidden { display: none !important; }
     body[data-theme="dark"] {
       color-scheme: dark;
@@ -200,8 +230,8 @@ export function renderAdminHtml(
       border-color: #e8e0d4 !important;
       color: #292524 !important;
     }
-    body[data-theme="light"] .admin-card .text-white,
-    body[data-theme="light"] .admin-inner .text-white {
+    body[data-theme="light"] .admin-card .text-white:not(button):not(a),
+    body[data-theme="light"] .admin-inner .text-white:not(button):not(a) {
       color: #1c1917 !important;
     }
     body[data-theme="light"] h1,
@@ -257,7 +287,7 @@ export function renderAdminHtml(
 <body class="min-h-screen flex flex-col font-sans" data-theme="dark">
   <header class="border-b border-amber-500/30 bg-slate-900/90 px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-40 backdrop-blur">
     <div class="flex items-center gap-3">
-      <span class="text-3xl">📦</span>
+      <svg class="w-7 h-7 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
       <div>
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-xl font-extrabold text-amber-300">HearthQuest Command & Storefront</h1>
@@ -271,9 +301,7 @@ export function renderAdminHtml(
           }">
             ${isLiveStripe ? "💳 STRIPE LIVE" : "🧪 SANDBOX PAYMENTS"}
           </span>
-          <span id="sqlite-db-badge" class="px-2.5 py-0.5 text-[11px] font-mono font-bold rounded-full bg-sky-950/90 text-sky-300 border border-sky-500/40">
-            🗄️ SQLITE WAL
-          </span>
+
         </div>
         <p class="text-xs text-slate-400">Subscriptions • Stripe Checkout & HMAC Webhooks • Print-on-Demand Queue • RTX 3080 Telemetry</p>
       </div>
@@ -289,17 +317,17 @@ export function renderAdminHtml(
       <a href="/store" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">
         🛍️ Public Storefront (/store)
       </a>
-      <a href="http://localhost:3000" target="_blank" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs">
-        🛡️ Launch Live Family VTT (Port 3000)
+      <a href="${escapeHtml(publicVttHref)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs">
+        Launch Live Family VTT
       </a>
     </div>
   </header>
 
   <main class="flex-1 max-w-6xl w-full mx-auto p-6 space-y-8">
-    <!-- 1. Unraid Fleet & RTX 3080 AI Bridge Telemetry -->
+    <!-- 1. Kubernetes Cluster & RTX 3080 AI Bridge Telemetry -->
     <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
       <h2 class="text-sm font-bold text-amber-300 uppercase tracking-wider mb-3">
-        ⚡ Unraid Container Fleet & RTX 3080 AI Bridge Status
+        ⚡ Kubernetes Cluster & RTX 3080 AI Bridge Status
       </h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
         <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 admin-inner">
@@ -313,19 +341,19 @@ export function renderAdminHtml(
                 : "🟡 STANDBY — Auto-Failover Active"
             }
           </div>
-          <div id="rtx-host-label" class="text-[11px] text-slate-500 mt-1">Host: ${escapeHtml(
+          <div id="rtx-host-label" class="text-[11px] text-slate-400 mt-1">Host: ${escapeHtml(
             rtxStatus.rtx3080ConfiguredHost
           )}</div>
         </div>
         <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 admin-inner">
           <div class="text-slate-400">Fail-Safe Game Night Engine</div>
           <div class="text-sm font-bold text-amber-300 mt-1">${escapeHtml(rtxStatus.failoverEngine)}</div>
-          <div class="text-[11px] text-slate-500 mt-1">Zero-downtime switchover if gaming PC is asleep</div>
+          <div class="text-[11px] text-slate-400 mt-1">Zero-downtime switchover if gaming PC is asleep</div>
         </div>
         <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 admin-inner">
           <div class="text-slate-400">Multi-Device Sync & Safety</div>
           <div class="text-sm font-bold text-emerald-300 mt-1">Jackbox Room Codes + Cozy G-Rated Filter</div>
-          <div class="text-[11px] text-slate-500 mt-1">Supports TV Display, GM Laptop & Kid Tablets</div>
+          <div class="text-[11px] text-slate-400 mt-1">Supports TV Display, GM Laptop & Kid Tablets</div>
         </div>
       </div>
       <div class="mt-4 pt-4 border-t border-slate-800 flex flex-wrap items-center gap-3 text-xs">
@@ -496,7 +524,7 @@ export function renderAdminHtml(
 
   <!-- STOREFRONT CHECKOUT & SANDBOX RECEIPT MODAL -->
   <div id="checkout-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border-2 border-amber-400 rounded-3xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4 admin-card">
+    <div class="bg-slate-900 border-2 border-amber-400 rounded-xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4 admin-card">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <div>
           <h3 id="checkout-modal-title" class="text-base font-extrabold text-amber-300">💳 Storefront Checkout</h3>
@@ -543,7 +571,7 @@ export function renderAdminHtml(
     </div>
   </div>
 
-  <footer class="border-t border-slate-800 px-6 py-4 text-center text-[11px] text-slate-500 max-w-5xl mx-auto">
+  <footer class="border-t border-slate-800 px-6 py-4 text-center text-[11px] text-slate-400 max-w-5xl mx-auto">
     ${SRD_51_CC_BY_40_ATTRIBUTION}
   </footer>
   <script>
@@ -566,7 +594,7 @@ export function renderAdminHtml(
 
       if (ordersListEl) {
         if (!adminStore.orders || adminStore.orders.length === 0) {
-          ordersListEl.innerHTML = '<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-slate-400 italic admin-inner">No Print-on-Demand orders visible yet. Enter Operator PIN above and click Sync Ledger to view live customer orders!</div>';
+          ordersListEl.innerHTML = '<div class="p-4 rounded-xl bg-slate-950 border border-dashed border-slate-700 text-slate-300 admin-inner flex items-center gap-3"><svg class="w-5 h-5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><div><div class="font-semibold text-xs text-slate-200">No Print-on-Demand orders loaded</div><div class="text-[11px] text-slate-400">Enter the Operator PIN above and select Sync Ledger to inspect fulfillment orders.</div></div></div>';
         } else {
           ordersListEl.innerHTML = adminStore.orders.map((o) => {
             const nextMap = {
@@ -803,13 +831,24 @@ export function renderPrintableKitHtml(orderId?: string): string {
   <meta name="theme-color" content="#f59e0b" />
   <title>HearthQuest — Printable Family Tabletop Kit & Storybook Keepsake</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; overflow-x: clip; }
+    h1, h2 { text-wrap: balance; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
 </head>
 <body class="bg-stone-50 text-slate-900 p-4 sm:p-8 max-w-4xl mx-auto space-y-8">
   <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-900 pb-4 print:hidden">
     <div>
       <h1 class="text-2xl font-black">🖨️ HearthQuest Print-at-Home Tabletop Pack</h1>
-      <p class="text-xs text-slate-600">Cut out these Action Cards, Standees, and Unplugged Camping Flowchart for kitchen-table play!</p>
+      <p class="text-xs text-slate-700">Cut out these Action Cards, Standees, and Unplugged Camping Flowchart for kitchen-table play!</p>
     </div>
     <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs min-h-[40px]">
       🖨️ Print Kit / Save as PDF
@@ -843,12 +882,12 @@ export function renderPrintableKitHtml(orderId?: string): string {
     <div class="grid grid-cols-2 gap-4">
       <div class="border-2 border-dashed border-slate-800 rounded-2xl p-4">
         <div class="text-xl font-black">🛡️ Mighty Shield Boop</div>
-        <div class="text-xs font-bold text-slate-600">Sir Barnaby Paws • Roll d6 (4+ Wins) or d20 +4</div>
+        <div class="text-xs font-bold text-slate-700">Sir Barnaby Paws • Roll d6 (4+ Wins) or d20 +4</div>
         <p class="text-xs mt-2">Bounce your shiny shield off a sneaky rascal or heavy oak door!</p>
       </div>
       <div class="border-2 border-dashed border-slate-800 rounded-2xl p-4">
         <div class="text-xl font-black">✨ Starlight Sparkle Bolt</div>
-        <div class="text-xs font-bold text-slate-600">Lyra Starwhisper • Roll d6 (4+ Wins) or d20 +5</div>
+        <div class="text-xs font-bold text-slate-700">Lyra Starwhisper • Roll d6 (4+ Wins) or d20 +5</div>
         <p class="text-xs mt-2">Launch a dazzling beam of comet-fizz that lights crystals or zaps foes!</p>
       </div>
     </div>
@@ -1328,6 +1367,23 @@ const server = http.createServer(async (req, res) => {
         "Cache-Control": "public, max-age=86400",
       });
       res.end(fs.readFileSync(iconPath));
+      return;
+    }
+  }
+
+  if (req.method === "GET" && !pathname.startsWith("/api/") && !pathname.startsWith("/assets/")) {
+    const acceptHeader = String(req.headers.accept || "");
+    if (acceptHeader.includes("text/html") || acceptHeader === "*/*" || !acceptHeader) {
+      res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(
+        renderHearthQuestErrorPageHtml({
+          statusCode: 404,
+          title: "Storefront or Admin Page Not Found",
+          subtitle: "That storefront shelf or portal route does not exist. Jump back into the HearthQuest Store.",
+          homeHref: "/store",
+          homeLabel: "Open HearthQuest Store",
+        })
+      );
       return;
     }
   }

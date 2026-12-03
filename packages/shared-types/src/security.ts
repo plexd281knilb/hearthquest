@@ -328,3 +328,145 @@ export function buildSecureCookie(
   ];
   return parts.join("; ");
 }
+
+export function formatFriendlyUiError(
+  rawError: unknown,
+  fallback: string = "Something unexpected interrupted that action. Refresh the page and try again."
+): string {
+  const raw = stripInvisibleControls(
+    rawError instanceof Error ? rawError.message : rawError
+  );
+  if (!raw) return fallback;
+  const lower = raw.toLowerCase();
+
+  if (
+    lower.includes("econnrefused") ||
+    lower.includes("enotfound") ||
+    lower.includes("etimedout") ||
+    lower.includes("failed to fetch") ||
+    lower.includes("networkerror") ||
+    lower.includes("fetch failed")
+  ) {
+    return "Could not reach the HearthQuest server. Check your connection and try again.";
+  }
+  if (lower.includes("sqlite_busy") || lower.includes("database is locked")) {
+    return "The quest ledger is busy saving another turn. Wait a moment and try again.";
+  }
+  if (
+    lower.includes("unauthorized") ||
+    lower.includes("invalid pin") ||
+    lower.includes("session expired") ||
+    lower.includes("http 401")
+  ) {
+    return "Your session or PIN expired. Re-enter the room PIN and try again.";
+  }
+  if (lower.includes("forbidden") || lower.includes("csrf") || lower.includes("http 403")) {
+    return "That action is blocked for your current role or session. Refresh the page and try again.";
+  }
+  if (lower.includes("rate limit") || lower.includes("too many requests") || lower.includes("http 429")) {
+    return "Too many requests sent at once. Pause for a few seconds and try again.";
+  }
+  if (lower.includes("not found") || lower.includes("http 404")) {
+    return "We could not find that room or quest resource. Double-check the link and try again.";
+  }
+  if (lower.includes("too large") || lower.includes("http 413")) {
+    return "That upload is larger than the allowed limit. Choose a smaller file and try again.";
+  }
+  if (
+    raw.includes("\n    at ") ||
+    lower.startsWith("syntaxerror") ||
+    lower.startsWith("typeerror") ||
+    lower.startsWith("referenceerror")
+  ) {
+    return fallback;
+  }
+
+  return raw.replace(/\s+/g, " ").slice(0, 200);
+}
+
+export function renderHearthQuestErrorPageHtml(opts: {
+  statusCode: number;
+  title: string;
+  subtitle: string;
+  homeHref?: string;
+  homeLabel?: string;
+}): string {
+  const statusCode = Number.isFinite(opts.statusCode) ? Math.floor(opts.statusCode) : 404;
+  const title = escapeHtml(opts.title || "Page Not Found");
+  const subtitle = escapeHtml(
+    opts.subtitle || "That quest scroll does not exist at this address."
+  );
+  const rawHomeHref = stripInvisibleControls(opts.homeHref || "/");
+  const safeHref =
+    rawHomeHref.startsWith("/") && !rawHomeHref.startsWith("//")
+      ? rawHomeHref
+      : sanitizeHttpUrl(rawHomeHref) || "/";
+  const homeLabel = escapeHtml(opts.homeLabel || "Return to HearthQuest");
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${statusCode} • ${title} — HearthQuest</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { --radius: 0.5rem; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+      overflow-x: clip;
+    }
+    h1, h2 { text-wrap: balance; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+  <main class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl text-center space-y-4">
+    <div class="w-12 h-12 mx-auto rounded-lg bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400">
+      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="M12 8v4"/>
+        <path d="M12 16h.01"/>
+      </svg>
+    </div>
+    <p class="font-mono text-xs font-bold uppercase tracking-widest text-amber-400 tabular-nums">HTTP ${statusCode}</p>
+    <h1 class="text-xl font-extrabold text-slate-100">${title}</h1>
+    <p class="text-sm text-slate-300 leading-relaxed">${subtitle}</p>
+    <div class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+      <a href="${escapeHtml(safeHref)}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400">
+        ${homeLabel}
+      </a>
+      <button type="button" onclick="window.location.reload()" class="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400">
+        Try Again
+      </button>
+    </div>
+  </main>
+</body>
+</html>`;
+}
+

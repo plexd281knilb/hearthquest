@@ -38,10 +38,37 @@ export function renderVttLoginGateHtml(options?: {
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#f59e0b" />
   <title>HearthQuest VTT — ${isFirstSetup ? "Admin First-Time Setup" : "Sign In"}</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="icon" type="image/png" href="/assets/hearthquest-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root { color-scheme: dark; }
+    :root { color-scheme: dark; --radius: 0.5rem; }
+    html, body { overflow-x: clip; max-width: 100%; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    h1, h2, h3 { text-wrap: balance; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    button, a, [role="button"] { touch-action: manipulation; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
     .hidden { display: none !important; }
     body[data-theme="dark"] { color-scheme: dark; }
     body[data-theme="light"] {
@@ -78,7 +105,7 @@ export function renderVttLoginGateHtml(options?: {
   </style>
 </head>
 <body data-theme="dark" class="min-h-screen min-h-[100dvh] bg-slate-950 text-slate-100 flex items-center justify-center p-4">
-  <div id="vtt-login-gate" class="w-full max-w-md bg-slate-900 border-2 ${isFirstSetup ? "border-amber-400" : "border-amber-500/60"} rounded-3xl p-6 shadow-2xl space-y-4">
+  <div id="vtt-login-gate" class="w-full max-w-md bg-slate-900 border-2 ${isFirstSetup ? "border-amber-400" : "border-amber-500/60"} rounded-xl p-6 shadow-2xl space-y-4">
     <div class="flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <img src="/assets/hearthquest-icon.png" alt="HearthQuest" class="w-10 h-10 rounded-xl shadow-md" />
@@ -111,7 +138,7 @@ export function renderVttLoginGateHtml(options?: {
       <span class="px-1.5 py-0.5 text-[10px] rounded bg-slate-200 text-slate-700 font-mono">${googleConfigured ? "OAuth2" : "Setup / Preview"}</span>
     </button>
 
-    <div class="flex items-center gap-2 text-[11px] text-slate-500">
+    <div class="flex items-center gap-2 text-[11px] text-slate-400">
       <div class="h-px flex-1 bg-slate-800"></div>
       <span>OR USE EMAIL</span>
       <div class="h-px flex-1 bg-slate-800"></div>
@@ -309,13 +336,40 @@ export function renderVttAppHtml(
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%230f172a' stroke='%23f59e0b' stroke-width='6'/%3E%3Cpath d='M50 18 C70 18 80 24 80 50 C80 72 64 84 50 90 C36 84 20 72 20 50 C20 24 30 18 50 18 Z' fill='%230f172a' stroke='%23fbbf24' stroke-width='4'/%3E%3Cpath d='M50 32 C58 44 68 52 66 68 C64 80 54 82 50 82 C46 82 36 80 34 68 C32 52 42 44 50 32 Z' fill='%23ea580c'/%3E%3Cpath d='M50 44 C54 52 60 58 58 70 C56 78 52 80 50 80 C48 80 44 78 42 70 C40 58 46 52 50 44 Z' fill='%23fde047'/%3E%3C/svg%3E" />
   <link rel="alternate icon" type="image/png" href="/assets/hearthquest-icon.png" />
   <link rel="apple-touch-icon" href="/assets/hearthquest-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
   <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <style>
-    :root { color-scheme: dark; }
+    :root { color-scheme: dark; --radius: 0.5rem; }
     *, *::before, *::after { box-sizing: border-box; }
     html, body { overflow-x: clip; max-width: 100%; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; min-height: 100vh; min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
+    h1, h2, h3, h4 { text-wrap: balance; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    button, a, [role="button"] { touch-action: manipulation; }
+    :focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
     .min-h-screen, .min-h-dvh { min-height: 100vh; min-height: 100dvh; }
     .hidden { display: none !important; }
     .backdrop-blur, .backdrop-blur-sm, .backdrop-blur-md { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
@@ -404,15 +458,8 @@ export function renderVttAppHtml(
     body[data-theme="light"] .text-emerald-400 {
       color: #065f46 !important;
     }
-    body[data-theme="light"] .text-purple-200,
-    body[data-theme="light"] .text-purple-300,
-    body[data-theme="light"] .text-purple-400 {
-      color: #6b21a8 !important;
-    }
-    body[data-theme="light"] .text-indigo-200,
-    body[data-theme="light"] .text-indigo-300,
-    body[data-theme="light"] .text-indigo-400 {
-      color: #3730a3 !important;
+    body[data-theme="light"] .text-slate-300 {
+      color: #44403c !important;
     }
     body[data-theme="light"] .text-sky-200,
     body[data-theme="light"] .text-sky-300,
@@ -449,21 +496,12 @@ export function renderVttAppHtml(
       background-color: #ffe4e6 !important;
       color: #881337 !important;
     }
-    body[data-theme="light"] .bg-purple-950,
-    body[data-theme="light"] .bg-purple-950\/40,
-    body[data-theme="light"] .bg-purple-950\/60,
-    body[data-theme="light"] .bg-purple-950\/70,
-    body[data-theme="light"] .bg-purple-950\/80 {
-      background-color: #fef3c7 !important;
-      color: #78350f !important;
-    }
-    body[data-theme="light"] .bg-indigo-950,
-    body[data-theme="light"] .bg-indigo-950\/40,
-    body[data-theme="light"] .bg-indigo-950\/50,
-    body[data-theme="light"] .bg-indigo-950\/70,
-    body[data-theme="light"] .bg-indigo-950\/95 {
-      background-color: #f5efe6 !important;
-      color: #1c1917 !important;
+    body[data-theme="light"] .bg-sky-950,
+    body[data-theme="light"] .bg-sky-950\/40,
+    body[data-theme="light"] .bg-sky-950\/50,
+    body[data-theme="light"] .bg-sky-950\/80 {
+      background-color: #e0f2fe !important;
+      color: #075985 !important;
     }
     body[data-theme="light"] .bg-emerald-950,
     body[data-theme="light"] .bg-emerald-950\/30,
@@ -777,7 +815,7 @@ export function renderVttAppHtml(
           <button onclick="openFeatureTourModal()" id="btn-feature-tour" class="px-2.5 py-1 text-xs font-bold rounded-full theme-inner-box border hover:border-amber-400 transition">
             ❓ What Things Do
           </button>
-          <a id="btn-open-storefront" href="http://localhost:3001/store" onclick="this.href=window.location.protocol+'//'+window.location.hostname+':3001/store'" target="_blank" class="px-2.5 py-1 text-xs font-bold rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/50 transition">
+          <a id="btn-open-storefront" href="/store" onclick="if(window.location.port==='3000'){this.href=window.location.protocol+'//'+window.location.hostname+':3001/store';}else{this.href='/store';}" target="_blank" class="px-2.5 py-1 text-xs font-bold rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/50 transition">
             🛍️ Store
           </a>
           <button onclick="toggleVttAuthModal(true)" id="btn-vtt-account" class="px-2.5 py-1 text-xs font-bold rounded-full theme-inner-box border hover:border-amber-400 transition">
@@ -856,9 +894,9 @@ export function renderVttAppHtml(
   </header>
 
   <!-- Bedtime Freeze Banner -->
-  <div id="bedtime-banner" class="hidden bg-indigo-950/95 border-b border-indigo-400/40 px-6 py-4 text-center">
+  <div id="bedtime-banner" class="hidden bg-slate-900/95 border-b border-amber-500/40 px-6 py-4 text-center">
     <p class="text-sm font-bold text-amber-300">🌙 Adventure Paused for Bedtime! All tokens & health saved.</p>
-    <p id="bedtime-recap-text" class="text-xs text-indigo-200 mt-1 max-w-3xl mx-auto"></p>
+    <p id="bedtime-recap-text" class="text-xs text-slate-200 mt-1 max-w-3xl mx-auto"></p>
   </div>
 
   <!-- Loot Notification Banner -->
@@ -880,7 +918,7 @@ export function renderVttAppHtml(
           <button type="button" onclick="openSessionWalkthroughModal(0)" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/50 font-bold">
             📖 Open Walkthrough
           </button>
-          <button type="button" onclick="openFeatureTourModal()" class="px-2.5 py-1 rounded-lg bg-violet-500/20 hover:bg-violet-500/30 text-violet-200 border border-violet-400/50 font-bold">
+          <button type="button" onclick="openFeatureTourModal()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 font-bold">
             ❓ What Things Do
           </button>
           <button type="button" onclick="toggleStartHereGuideBar(false)" class="px-2 py-1 rounded-lg text-slate-400 hover:text-slate-200 font-semibold">
@@ -913,9 +951,9 @@ export function renderVttAppHtml(
           </div>
           <span id="sh-badge-3" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 shrink-0">MOVE</span>
         </button>
-        <button id="sh-step-4" type="button" onclick="quickStartStep4RollCheck()" class="p-2.5 rounded-xl border theme-inner-box hover:border-purple-400 text-left transition flex items-start justify-between gap-2">
+        <button id="sh-step-4" type="button" onclick="quickStartStep4RollCheck()" class="p-2.5 rounded-xl border theme-inner-box hover:border-amber-400 text-left transition flex items-start justify-between gap-2">
           <div>
-            <div class="text-xs font-black text-purple-300">4. Roll First Action</div>
+            <div class="text-xs font-black text-amber-300">4. Roll First Action</div>
             <div class="text-[11px] text-slate-300">Tap an Action Card or Story Choice</div>
           </div>
           <span id="sh-badge-4" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 shrink-0">ROLL</span>
@@ -994,7 +1032,7 @@ export function renderVttAppHtml(
                     <option value="camp-clockwork-treehouse">⚙️ The Clockwork Treehouse</option>
                     <option value="camp-starlight-otter">🦦 Voyage of the Starlight Otter</option>
                   </select>
-                  <button onclick="regenerateProceduralMap()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm">
+                  <button onclick="regenerateProceduralMap()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-sm">
                     🎲 New Procedural Map
                   </button>
                   <button id="btn-generate-oneshot" onclick="generateScaledOneShot()" title="Generate a fresh, non-overlapping One-Shot scaled to your party's average hero level" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white shadow-sm">
@@ -1005,14 +1043,14 @@ export function renderVttAppHtml(
                 <!-- Kubernetes PVC Dynamic Asset Library & Pack Sync Bar -->
                 <div id="custom-tokens-bar" class="mt-1 pt-2 border-t border-slate-700/40 flex flex-wrap items-center justify-between gap-2 text-xs max-w-full min-w-0">
                   <div class="flex flex-wrap items-center gap-2 max-w-full min-w-0">
-                    <span class="font-bold text-purple-400">📂 Kubernetes PVC Assets:</span>
+                    <span class="font-bold text-amber-400">📂 Kubernetes PVC Assets:</span>
                     <select id="select-custom-token" class="theme-input border rounded-lg px-2 py-1 text-xs max-w-full min-w-0">
                       <option value="">Scanning /app/data/custom-tokens...</option>
                     </select>
-                    <button onclick="spawnSelectedCustomToken()" class="px-2.5 py-1 rounded-lg font-bold bg-purple-600 hover:bg-purple-500 text-white shadow-sm">➕ Spawn on Map</button>
+                    <button onclick="spawnSelectedCustomToken()" class="px-2.5 py-1 rounded-lg font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm">➕ Spawn on Map</button>
                     <button onclick="openTokenForgeModal()" class="px-2.5 py-1 rounded-lg font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm">⚒️ Foundry Token Forge</button>
                     <button id="btn-sync-open-packs" type="button" onclick="syncOpenLicensedPacksToPvc()" class="px-2.5 py-1 rounded-lg font-bold bg-emerald-700 hover:bg-emerald-600 text-white shadow-sm">☁️ Sync Free CC0/CC-BY Packs</button>
-                    <button onclick="refreshCustomTokens()" class="px-2 py-1 rounded-lg border border-slate-700 text-slate-300 hover:border-purple-400">🔄 Refresh</button>
+                    <button onclick="refreshCustomTokens()" class="px-2 py-1 rounded-lg border border-slate-700 text-slate-300 hover:border-amber-400">🔄 Refresh</button>
                   </div>
                   <div class="flex flex-wrap items-center gap-2 max-w-full min-w-0">
                     <span id="sync-packs-status" class="text-[11px] text-emerald-300"></span>
@@ -1176,7 +1214,7 @@ export function renderVttAppHtml(
       <!-- GM Story Branching & Read-Aloud Box Text Panel (GM Only) -->
       <div id="gm-story-panel" class="theme-card rounded-2xl p-4 border">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <h3 class="text-sm font-bold text-indigo-400">📖 Zero-Prep Read-Aloud Box Text</h3>
+          <h3 class="text-sm font-bold text-amber-300">📖 Zero-Prep Read-Aloud Box Text</h3>
           <div class="flex flex-wrap gap-1 items-center">
             <button onclick="setReadAloudTone('COZY_SILLY')" id="tone-cozy" class="px-2.5 py-1 rounded text-xs font-semibold bg-amber-500 text-slate-950">😂 Cozy & Silly</button>
             <button onclick="setReadAloudTone('ACTION_HEROIC')" id="tone-action" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-800 text-slate-300">⚔️ Action Heroic</button>
@@ -1190,12 +1228,12 @@ export function renderVttAppHtml(
             <button type="button" onclick="openTtsVoiceDrawer()" id="btn-open-voice-settings" class="px-2 py-1 rounded text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 transition" title="Speed, Local GPU / Cloud / Browser TTS Settings">
               🎙️ Voice Settings
             </button>
-            <button onclick="triggerSceneRpCue()" id="btn-open-rp-popup" class="px-2.5 py-1 rounded text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white border border-purple-400/50 transition">
+            <button onclick="triggerSceneRpCue()" id="btn-open-rp-popup" class="px-2.5 py-1 rounded text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 border border-amber-400/50 transition">
               🗣️ Cue Speech Popup
             </button>
           </div>
         </div>
-        <blockquote id="read-aloud-box" class="p-3.5 rounded-xl theme-inner-box border-l-4 border-amber-400 text-sm text-amber-200 italic leading-relaxed"></blockquote>
+        <blockquote id="read-aloud-box" class="p-3.5 rounded-xl theme-inner-box border-l-4 border-amber-400 text-sm text-amber-200 leading-relaxed"></blockquote>
 
         <!-- Static Stage-Setting Illustrations (Area Map + Scene Mood Art) shown before combat begins -->
         <div id="stage-art-showcase" class="mt-3 p-3 rounded-2xl theme-inner-box border space-y-2">
@@ -1211,9 +1249,9 @@ export function renderVttAppHtml(
                 <span class="text-[10px] text-slate-400">🔍 Zoom</span>
               </div>
             </button>
-            <button type="button" onclick="openStageArtLightbox('mood')" class="group text-left rounded-xl overflow-hidden border border-purple-500/40 hover:border-purple-400 transition bg-slate-950/60">
+            <button type="button" onclick="openStageArtLightbox('mood')" class="group text-left rounded-xl overflow-hidden border border-sky-500/40 hover:border-sky-400 transition bg-slate-950/60">
               <img id="stage-mood-art-img" src="/assets/backgrounds/backdrop-hearth-tavern.svg" alt="Scene Mood Art" class="w-full h-36 object-cover group-hover:scale-[1.02] transition" />
-              <div class="px-2.5 py-1.5 flex items-center justify-between text-[11px] font-bold text-purple-300">
+              <div class="px-2.5 py-1.5 flex items-center justify-between text-[11px] font-bold text-sky-300">
                 <span>🎨 Scene Atmosphere Art</span>
                 <span class="text-[10px] text-slate-400">🔍 Zoom</span>
               </div>
@@ -1228,10 +1266,10 @@ export function renderVttAppHtml(
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h4 id="msb-name" class="text-sm font-black text-amber-300">Goblin Boss</h4>
-              <p id="msb-meta" class="text-[11px] italic text-slate-400">Small humanoid (goblinoid), neutral evil</p>
+              <p id="msb-meta" class="text-[11px] text-slate-400">Small humanoid (goblinoid), neutral evil</p>
             </div>
             <div class="flex items-center gap-1.5">
-              <button type="button" id="msb-rp-btn" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-bold">🗣️ Speak Line</button>
+              <button type="button" id="msb-rp-btn" class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold">🗣️ Speak Line</button>
               <button type="button" onclick="document.getElementById('monster-statblock-card').classList.add('hidden')" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-[11px]">✕</button>
             </div>
           </div>
@@ -1253,12 +1291,10 @@ export function renderVttAppHtml(
       <!-- PANEL A: GM AI Co-Pilot & Sibling Spotlight Tracker -->
       <div id="gm-copilot-panel" class="theme-card rounded-2xl p-4 flex flex-col gap-3 border">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-purple-400 flex items-center gap-1.5">
-            <span>🤖</span> AI GM Co-Pilot Whisper
+          <h3 class="text-sm font-bold text-amber-300 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a7 7 0 0 1 7 7c0 2.6-1.4 4.8-3.5 6v2a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-2C6.4 13.8 5 11.6 5 9a7 7 0 0 1 7-7Z"/><path d="M9 21h6"/></svg>
+            AI GM Co-Pilot Whisper
           </h3>
-          <span class="text-[11px] px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-700">
-            RTX 3080 Ready
-          </span>
         </div>
 
         <p class="text-xs text-slate-400">
@@ -1267,13 +1303,13 @@ export function renderVttAppHtml(
 
         <div class="flex flex-wrap sm:flex-nowrap gap-2 max-w-full min-w-0">
           <input id="gm-improv-input" type="text" placeholder="e.g. Can we feed the goblin our cookie?" class="flex-1 min-w-0 w-full sm:w-auto theme-input border rounded-xl px-3 py-2 text-xs" />
-          <button onclick="askAiCoPilot()" class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold whitespace-nowrap shadow shrink-0">
+          <button onclick="askAiCoPilot()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold whitespace-nowrap shadow shrink-0">
             ✨ Help Me GM!
           </button>
         </div>
 
         <div id="copilot-response-box" class="p-3 rounded-xl theme-inner-box border text-xs space-y-2">
-          <p class="text-purple-300 font-semibold">💡 GM Tip for this Scene:</p>
+          <p class="text-amber-300 font-semibold">💡 GM Tip for this Scene:</p>
           <p id="copilot-whisper-text" class="text-slate-300"></p>
         </div>
 
@@ -1291,7 +1327,7 @@ export function renderVttAppHtml(
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-bold text-amber-400">🎮 Kid Hero Controller</h3>
           <div class="flex gap-1.5">
-            <button onclick="openHeroSheetModal()" class="text-xs px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold">
+            <button onclick="openHeroSheetModal()" class="text-xs px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold">
               📜 View Sheet
             </button>
             <button onclick="openTokenForgeModal()" class="text-xs px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold">
@@ -1365,7 +1401,7 @@ export function renderVttAppHtml(
 
   <!-- HYBRID REAL DICE vs. DIGITAL DICE MODAL -->
   <div id="dice-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
-    <div class="theme-card border-2 border-amber-400 rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4">
+    <div class="theme-card border-2 border-amber-400 rounded-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="dice-modal-title" class="text-lg font-extrabold text-amber-400"></h3>
         <button onclick="closeDiceModal()" class="text-slate-400 hover:text-amber-400 min-w-[40px] min-h-[40px] flex items-center justify-center text-base">✕</button>
@@ -1389,7 +1425,7 @@ export function renderVttAppHtml(
 
   <!-- INTERACTIVE CHARACTER SHEET MODAL -->
   <div id="hero-sheet-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
-    <div class="theme-card border-2 border-amber-400 rounded-3xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4">
+    <div class="theme-card border-2 border-amber-400 rounded-xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="modal-hero-title" class="text-lg font-extrabold text-amber-400">📜 Storybook Character Sheet</h3>
         <button onclick="closeHeroSheetModal()" class="text-slate-400 hover:text-amber-400 min-w-[40px] min-h-[40px] flex items-center justify-center text-base">✕</button>
@@ -1400,7 +1436,7 @@ export function renderVttAppHtml(
 
   <!-- 5-MINUTE VISUAL HERO CREATOR MODAL -->
   <div id="hero-creator-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
-    <div class="theme-card border-2 border-emerald-400 rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-3">
+    <div class="theme-card border-2 border-emerald-400 rounded-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-emerald-400">✨ 5-Minute Kid Hero Creator</h3>
         <button onclick="toggleHeroCreatorModal()" class="text-slate-400 hover:text-amber-400 min-w-[40px] min-h-[40px] flex items-center justify-center text-base">✕</button>
@@ -1435,7 +1471,7 @@ export function renderVttAppHtml(
 
   <!-- QR JOIN MODAL -->
   <div id="qr-join-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
-    <div class="theme-card border-2 border-amber-400 rounded-3xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4 text-center">
+    <div class="theme-card border-2 border-amber-400 rounded-xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4 text-center">
       <div class="flex items-center justify-between">
         <h3 id="qr-modal-title" class="text-lg font-extrabold text-amber-400">📲 Scan to Join Room ${initialState.roomCode}</h3>
         <button onclick="toggleQrJoinModal()" class="text-slate-400 hover:text-amber-400 min-w-[40px] min-h-[40px] flex items-center justify-center text-base">✕</button>
@@ -1458,7 +1494,7 @@ export function renderVttAppHtml(
 
   <!-- Demo Account Creation, Login & License Key Modal -->
   <div id="vtt-auth-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
-    <div class="theme-card border rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 space-y-4 shadow-2xl">
+    <div class="theme-card border rounded-xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-amber-400">👤 Sign In for Your Private VTT Session</h3>
         <button id="btn-close-auth-modal" onclick="toggleVttAuthModal(false)" class="text-slate-400 hover:text-amber-400 min-w-[40px] min-h-[40px] flex items-center justify-center text-base">✕</button>
@@ -1536,14 +1572,14 @@ export function renderVttAppHtml(
       <form id="form-vtt-login" onsubmit="submitVttLogin(event)" class="hidden space-y-2.5 text-xs">
         <input id="login-email" type="email" required placeholder="Email Address" class="w-full theme-input border rounded-xl px-3 py-2" />
         <input id="login-password" type="password" required placeholder="Password" class="w-full theme-input border rounded-xl px-3 py-2" />
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black">🔓 Sign In</button>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black">🔓 Sign In</button>
       </form>
 
       <div class="pt-3 border-t border-slate-700/60 space-y-2 text-xs">
         <label class="font-bold text-amber-300 block">Have a Store License Key (HQ-...)? Unlock Session 2+:</label>
         <div class="flex gap-2">
           <input id="vtt-license-key-input" type="text" placeholder="HQ-UPD-..." class="flex-1 theme-input border rounded-xl px-3 py-1.5 font-mono uppercase" />
-          <button onclick="activateVttLicenseUi()" type="button" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold">Unlock</button>
+          <button onclick="activateVttLicenseUi()" type="button" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold">Unlock</button>
         </div>
         <div id="vtt-auth-feedback" class="text-[11px] font-semibold"></div>
       </div>
@@ -1552,7 +1588,7 @@ export function renderVttAppHtml(
 
   <!-- Server Admin Accounts & Google OAuth Status Modal -->
   <div id="vtt-admin-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="theme-card border-2 border-amber-400 rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div class="theme-card border-2 border-amber-400 rounded-xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-amber-400">👑 VTT Server Admin Console</h3>
         <button onclick="document.getElementById('vtt-admin-modal').classList.add('hidden')" class="text-slate-400 hover:text-white text-sm">✕</button>
@@ -1604,7 +1640,7 @@ export function renderVttAppHtml(
           <span id="admin-tts-cache-count" class="text-[11px] font-mono text-slate-400">Cache: 0 clips</span>
         </div>
         <p class="text-[11px] text-slate-300">
-          Automatic cascade: <strong>1. Local GPU Neural (Kokoro/openedai-speech on Unraid)</strong> → <strong>2. Cloud AI (OpenAI / ElevenLabs)</strong> → <strong>3. Browser Natural Neural Voices</strong>. If any tier is offline, HearthQuest falls back cleanly without breaking narration.
+          Automatic cascade: <strong>1. Local GPU Neural (Kokoro/openedai-speech on AI Bridge)</strong> → <strong>2. Cloud AI (OpenAI / ElevenLabs)</strong> → <strong>3. Browser Natural Neural Voices</strong>. If any tier is offline, HearthQuest falls back cleanly without breaking narration.
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div>
@@ -1663,7 +1699,7 @@ export function renderVttAppHtml(
 
   <!-- Session 2+ Paywall Upgrade Modal -->
   <div id="vtt-paywall-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="theme-card border-2 border-amber-400/70 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+    <div class="theme-card border-2 border-amber-400/70 rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-extrabold text-amber-400">🔒 Session 1 Complete — Unlock Full Adventure</h3>
         <button onclick="document.getElementById('vtt-paywall-modal').classList.add('hidden')" class="text-slate-400 hover:text-white text-sm">✕</button>
@@ -1672,10 +1708,10 @@ export function renderVttAppHtml(
         You completed the Free First Session Demo! Pick an affordable creator update plan ($5/mo), print-at-home DIY PDF ($15, zero shipping), or shipped Starter Box ($49) in the Storefront to unlock Session 2+!
       </p>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-        <a id="paywall-store-link" href="http://localhost:3001/store" onclick="this.href=window.location.protocol+'//'+window.location.hostname+':3001/store'" target="_blank" class="p-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-center">
+        <a id="paywall-store-link" href="/store" onclick="if(window.location.port==='3000'){this.href=window.location.protocol+'//'+window.location.hostname+':3001/store';}else{this.href='/store';}" target="_blank" class="p-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-center">
           🛍️ Upgrade in Storefront ($4–$49)
         </a>
-        <button onclick="document.getElementById('vtt-paywall-modal').classList.add('hidden'); toggleVttAuthModal(true);" class="p-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold">
+        <button onclick="document.getElementById('vtt-paywall-modal').classList.add('hidden'); toggleVttAuthModal(true);" class="p-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold">
           🔑 Sign In / Enter License Key
         </button>
       </div>
@@ -1719,7 +1755,7 @@ export function renderVttAppHtml(
 
   <!-- MODAL: GROUP READ-ALOUD & SPOKEN ROLEPLAY PROMPT -->
   <div id="rp-readout-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
-    <div class="theme-card border-2 border-amber-500/70 rounded-3xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4">
+    <div class="theme-card border-2 border-amber-500/70 rounded-xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-center gap-3">
           <div id="rp-modal-emoji" class="w-12 h-12 rounded-2xl bg-amber-950/80 border border-amber-400/60 flex items-center justify-center text-2xl shadow-md">📖</div>
@@ -1737,15 +1773,15 @@ export function renderVttAppHtml(
           <img id="rp-modal-map-img" src="/assets/maps/map-oakhaven-bakery-quarter.svg" alt="Area Map" class="w-full h-24 object-cover" />
           <div class="px-2 py-0.5 text-[10px] font-bold text-amber-300">🗺️ Area Map</div>
         </button>
-        <button type="button" onclick="openStageArtLightbox('mood')" class="rounded-xl overflow-hidden border border-purple-500/40 bg-slate-950/60 text-left">
+        <button type="button" onclick="openStageArtLightbox('mood')" class="rounded-xl overflow-hidden border border-sky-500/40 bg-slate-950/60 text-left">
           <img id="rp-modal-mood-img" src="/assets/backgrounds/backdrop-hearth-tavern.svg" alt="Scene Mood" class="w-full h-24 object-cover" />
-          <div class="px-2 py-0.5 text-[10px] font-bold text-purple-300">🎨 Scene Mood</div>
+          <div class="px-2 py-0.5 text-[10px] font-bold text-sky-300">🎨 Scene Mood</div>
         </button>
       </div>
 
-      <blockquote id="rp-modal-spoken-text" class="p-4 rounded-2xl theme-inner-box border-l-4 border-purple-400 text-sm text-slate-100 leading-relaxed font-medium"></blockquote>
+      <blockquote id="rp-modal-spoken-text" class="p-4 rounded-2xl theme-inner-box border-l-4 border-amber-400 text-sm text-slate-100 leading-relaxed font-medium"></blockquote>
 
-      <div id="rp-modal-question-box" class="p-3 rounded-xl bg-indigo-950/50 border border-indigo-500/40 text-xs text-indigo-200 font-semibold"></div>
+      <div id="rp-modal-question-box" class="p-3 rounded-xl bg-sky-950/50 border border-sky-500/40 text-xs text-sky-200 font-semibold"></div>
 
       <div id="rp-modal-replies" class="flex flex-col gap-1.5"></div>
 
@@ -1771,7 +1807,7 @@ export function renderVttAppHtml(
 
   <!-- MODAL: DEMO SESSION 1 WALKTHROUGH & HOST SETUP GUIDE -->
   <div id="session-walkthrough-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="theme-card border-2 border-sky-400/80 rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+    <div class="theme-card border-2 border-sky-400/80 rounded-xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-3">
         <div>
           <span class="px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/50">
@@ -1814,7 +1850,7 @@ export function renderVttAppHtml(
             <button type="button" onclick="closeSessionWalkthroughModal(false); toggleVttAuthModal(true);" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black">
               ⚙️ Change Game Style / Age Group
             </button>
-            <button type="button" onclick="closeSessionWalkthroughModal(false); openTokenForgeModal();" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold">
+            <button type="button" onclick="closeSessionWalkthroughModal(false); openTokenForgeModal();" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold">
               ⚒️ Forge a Custom Hero
             </button>
           </div>
@@ -1876,21 +1912,21 @@ export function renderVttAppHtml(
               <img id="walkthrough-map-img" src="/assets/maps/map-oakhaven-bakery-quarter.svg" alt="Area Map" class="w-full h-24 object-cover" />
               <div class="px-2 py-0.5 text-[10px] font-bold text-amber-300">🗺️ Town / Area Map</div>
             </div>
-            <div class="rounded-xl overflow-hidden border border-purple-500/40">
+            <div class="rounded-xl overflow-hidden border border-sky-500/40">
               <img id="walkthrough-mood-img" src="/assets/backgrounds/backdrop-hearth-tavern.svg" alt="Scene Mood" class="w-full h-24 object-cover" />
-              <div class="px-2 py-0.5 text-[10px] font-bold text-purple-300">🎨 Scene Mood Picture</div>
+              <div class="px-2 py-0.5 text-[10px] font-bold text-sky-300">🎨 Scene Mood Picture</div>
             </div>
           </div>
           <div class="p-3 rounded-xl bg-amber-950/40 border border-amber-500/40 space-y-1">
             <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">1. Opening Hook</div>
             <p id="walkthrough-read-hook" class="text-slate-100 font-medium"></p>
           </div>
-          <div class="p-3 rounded-xl bg-purple-950/40 border border-purple-500/40 space-y-1">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-purple-300">2. Scene 1 Entrance Script</div>
+          <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/40 space-y-1">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">2. Scene 1 Entrance Script</div>
             <p id="walkthrough-read-scene" class="text-slate-100 font-medium"></p>
           </div>
-          <div id="walkthrough-npc-box" class="p-3 rounded-xl bg-indigo-950/40 border border-indigo-500/40 space-y-1">
-            <div id="walkthrough-npc-title" class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">3. First NPC / Group Question</div>
+          <div id="walkthrough-npc-box" class="p-3 rounded-xl bg-sky-950/40 border border-sky-500/40 space-y-1">
+            <div id="walkthrough-npc-title" class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300">3. First NPC / Group Question</div>
             <p id="walkthrough-read-npc" class="text-slate-100 font-medium"></p>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -1923,7 +1959,7 @@ export function renderVttAppHtml(
 
   <!-- MODAL: STAGE ART LIGHTBOX (FULLSCREEN TV VIEW FOR AREA MAPS & MOOD ART) -->
   <div id="stage-art-lightbox" class="hidden fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="closeStageArtLightbox()">
-    <div class="theme-card border-2 border-amber-400/70 rounded-3xl max-w-4xl w-full p-4 shadow-2xl space-y-3" onclick="event.stopPropagation()">
+    <div class="theme-card border-2 border-amber-400/70 rounded-xl max-w-4xl w-full p-4 shadow-2xl space-y-3" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between">
         <h3 id="lightbox-title" class="text-sm font-extrabold text-amber-400">🗺️ Area Map</h3>
         <button type="button" onclick="closeStageArtLightbox()" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">✕ Close</button>
@@ -1934,10 +1970,10 @@ export function renderVttAppHtml(
 
   <!-- MODAL: INTERACTIVE UI TOUR — WHERE TO START & WHAT EVERYTHING DOES -->
   <div id="feature-tour-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="closeFeatureTourModal()">
-    <div class="theme-card border-2 border-violet-400/80 rounded-3xl max-w-3xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
+    <div class="theme-card border-2 border-amber-400/80 rounded-xl max-w-3xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto" onclick="event.stopPropagation()">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <span class="px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-violet-500/20 text-violet-300 border border-violet-400/50">
+          <span class="px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/50">
             Interactive Workspace Guide
           </span>
           <h3 class="text-lg font-extrabold text-amber-400 mt-1">🗺️ Where to Start &amp; What Everything Does</h3>
@@ -1963,9 +1999,9 @@ export function renderVttAppHtml(
         </div>
 
         <div class="p-3.5 rounded-2xl theme-inner-box border space-y-2">
-          <div class="font-extrabold text-indigo-300">3️⃣ Teleprompter, Stage Art &amp; Voice Read-Aloud</div>
-          <p class="text-slate-300 leading-relaxed">Read-aloud box text tailored to <em>Cozy</em>, <em>Heroic</em>, or <em>Mystery</em> tone, plus pre-combat <strong>Area Map &amp; Scene Mood</strong> pictures and <strong>🔊 Voice TTS</strong>.</p>
-          <button type="button" onclick="pointToUiSection('gm-story-panel')" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/50 font-bold">👉 Point to Teleprompter</button>
+          <div class="font-extrabold text-amber-300">3️⃣ Teleprompter, Stage Art &amp; Voice Read-Aloud</div>
+          <p class="text-slate-300 leading-relaxed">Read-aloud box text tailored to <strong>Cozy</strong>, <strong>Heroic</strong>, or <strong>Mystery</strong> tone, plus pre-combat <strong>Area Map &amp; Scene Mood</strong> pictures and <strong>🔊 Voice TTS</strong>.</p>
+          <button type="button" onclick="pointToUiSection('gm-story-panel')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/50 font-bold">👉 Point to Teleprompter</button>
         </div>
 
         <div class="p-3.5 rounded-2xl theme-inner-box border space-y-2">
@@ -1981,9 +2017,9 @@ export function renderVttAppHtml(
         </div>
 
         <div class="p-3.5 rounded-2xl theme-inner-box border space-y-2">
-          <div class="font-extrabold text-purple-300">6️⃣ Music Player, Invites &amp; Table Ambiance</div>
+          <div class="font-extrabold text-sky-300">6️⃣ Music Player, Invites &amp; Table Ambiance</div>
           <p class="text-slate-300 leading-relaxed">Play or mute fantasy music right in the top bar, share a <strong>📲 QR Code</strong> for phones/TVs, and tune ambient light or difficulty from <strong>🕯️ Table Ambiance</strong>.</p>
-          <button type="button" onclick="pointToUiSection('btn-music-toggle')" class="px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-400/50 font-bold">👉 Point to Music Bar</button>
+          <button type="button" onclick="pointToUiSection('btn-music-toggle')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/50 font-bold">👉 Point to Music Bar</button>
         </div>
       </div>
 
@@ -2299,7 +2335,7 @@ export function renderVttAppHtml(
         ? "flex-1 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold"
         : "flex-1 py-2 rounded-xl bg-slate-800 text-slate-200 font-bold";
       document.getElementById("tab-auth-login").className = !isReg
-        ? "flex-1 py-2 rounded-xl bg-indigo-600 text-white font-extrabold"
+        ? "flex-1 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold"
         : "flex-1 py-2 rounded-xl bg-slate-800 text-slate-200 font-bold";
     }
 
@@ -2827,8 +2863,8 @@ export function renderVttAppHtml(
       const cardsEl = document.getElementById("hero-action-cards");
       cardsEl?.scrollIntoView({ behavior: "smooth", block: "center" });
       if (cardsEl) {
-        cardsEl.classList.add("ring-2", "ring-purple-400", "rounded-xl", "p-1");
-        setTimeout(() => cardsEl.classList.remove("ring-2", "ring-purple-400", "rounded-xl", "p-1"), 2500);
+        cardsEl.classList.add("ring-2", "ring-amber-400", "rounded-xl", "p-1");
+        setTimeout(() => cardsEl.classList.remove("ring-2", "ring-amber-400", "rounded-xl", "p-1"), 2500);
       }
     }
 
@@ -3504,7 +3540,7 @@ export function renderVttAppHtml(
 
       const rawChunks = String(textToSpeak).match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [String(textToSpeak)];
       const chunks = rawChunks.map((s) => s.trim()).filter(Boolean);
-      setTtsProviderBadge("🌐 Browser Natural" + (selectedVoice ? " (" + selectedVoice.name.split(" ").slice(0, 2).join(" ") + ")" : ""), "bg-indigo-950/80 text-indigo-200 border-indigo-400/50");
+      setTtsProviderBadge("🌐 Browser Natural" + (selectedVoice ? " (" + selectedVoice.name.split(" ").slice(0, 2).join(" ") + ")" : ""), "bg-sky-950/80 text-sky-200 border-sky-400/50");
 
       let idx = 0;
       const speakNext = () => {
@@ -3689,7 +3725,7 @@ export function renderVttAppHtml(
         const btn = document.createElement("button");
         btn.type = "button";
         btn.onclick = () => dismissRpPrompt(opt);
-        btn.className = "text-left px-3 py-2 rounded-xl bg-purple-950/60 hover:bg-purple-900 border border-purple-500/40 text-xs text-amber-200 font-semibold transition";
+        btn.className = "text-left px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-amber-500/40 text-xs text-amber-200 font-semibold transition";
         btn.innerText = "💬 Say: " + opt;
         repliesEl.appendChild(btn);
       });
@@ -4468,7 +4504,7 @@ export function renderVttAppHtml(
           const cb = document.createElement("button");
           cb.type = "button";
           cb.onclick = () => triggerSceneRpCue(p.id);
-          cb.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-purple-950/70 hover:bg-purple-800 border border-purple-500/40 text-purple-200 transition";
+          cb.className = "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 transition";
           cb.innerText = (p.speakerEmoji || "🗣️") + " " + p.title;
           cueWrap.appendChild(cb);
         });
@@ -4599,7 +4635,7 @@ export function renderVttAppHtml(
               if (tok.isLootChest) {
                 statusOverlay = tok.isChestOpened
                   ? \`<span class="absolute -top-1.5 -right-1.5 text-xs z-20">✨</span>\`
-                  : \`<span class="absolute -top-1.5 -right-1.5 text-xs z-20 animate-bounce">🎁</span>\`;
+                  : \`<span class="absolute -top-1.5 -right-1.5 text-xs z-20">🎁</span>\`;
               } else if (tok.statusBadge === "INSPIRATION_STAR") {
                 statusOverlay = \`<span class="absolute -top-1.5 -right-1.5 text-xs z-20">⭐</span>\`;
               } else if (tok.statusBadge === "SHIELD_GUARD") {
@@ -5007,7 +5043,7 @@ export function renderVttAppHtml(
       const logEl = document.getElementById("dice-log-list");
       logEl.innerHTML = "";
       if (state.rollHistory.length === 0) {
-        logEl.innerHTML = \`<p class="text-xs text-slate-500 italic">No dice rolled yet—tap any Action Card to roll!</p>\`;
+        logEl.innerHTML = \`<div class="p-3 rounded-lg theme-inner-box border border-dashed border-slate-700/70 flex items-center gap-2.5 text-xs"><svg class="w-4 h-4 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/></svg><span class="text-slate-300">No dice rolled yet. Tap any Action Card above to roll.</span></div>\`;
       } else {
         for (const r of state.rollHistory) {
           const item = document.createElement("div");

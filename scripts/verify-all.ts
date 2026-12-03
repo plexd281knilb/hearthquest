@@ -121,6 +121,7 @@ import {
   canonicalizeIdentifier,
   decryptSecretAtRest,
   encryptSecretAtRest,
+  formatFriendlyUiError,
   getBuildMetadata,
   getOrCreateAiBridgeSecret,
   getSafeRequestOrigin,
@@ -942,7 +943,7 @@ async function runVerification() {
   assert.ok(getVttDatabasePath().endsWith(".db"), "VTT room store must persist to SQLite .db file");
   assert.ok(fs.existsSync(getAdminDatabasePath()), "SQLite database file must exist on disk");
 
-  assert.ok(adminHtml.includes("SQLITE WAL"), "Admin UI must show SQLite WAL indicator");
+  assert.ok(!adminHtml.includes("sqlite-db-badge"), "Admin UI header must omit filler sqlite-db-badge");
   assert.ok(adminHtml.includes("Lore &amp; Map Continuity") || adminHtml.includes("Lore & Map Continuity"), "Admin UI must render Lore Continuity Keeper card");
 
   const coreLore = listLoreRegistry();
@@ -3100,7 +3101,7 @@ async function runVerification() {
   console.log("✅ PASSED");
 
   // Suite 36: Phase 1 & 2 Security Headers, Secure Cookies, Encrypted TTS Keys, Gemini Failover & Docker/CI Hygiene
-  process.stdout.write("[Test 36/38] Security Headers, Encrypted TTS Keys, Gemini Failover & Docker/CI... ");
+  process.stdout.write("[Test 36/39] Security Headers, Encrypted TTS Keys, Gemini Failover & Docker/CI... ");
   const nodeFsMod = await import("node:fs");
   const nodePathMod = await import("node:path");
   const repoRoot = nodePathMod.resolve(__dirname, "..");
@@ -3268,7 +3269,7 @@ async function runVerification() {
   console.log("✅ PASSED");
 
   // Suite 37: 139-Asset Foundry Catalog, Resolvers, Mobile Responsive Classes & Asset Pack Importer
-  process.stdout.write("[Test 37/38] 139-Asset Foundry Catalog, Resolvers, Mobile Layout & Importer... ");
+  process.stdout.write("[Test 37/39] 139-Asset Foundry Catalog, Resolvers, Mobile Layout & Importer... ");
   const countFilesRec = (dir: string): number => {
     let n = 0;
     for (const ent of nodeFsMod.readdirSync(dir, { withFileTypes: true })) {
@@ -3399,7 +3400,7 @@ async function runVerification() {
   console.log("✅ PASSED");
 
   // Suite 38: Baked CC0/CC-BY Assets, Kubernetes PVC Custom Props/Tiles & Idempotent Pack Sync
-  process.stdout.write("[Test 38/38] Baked Open Assets, Kubernetes PVC Props/Tiles & Pack Sync... ");
+  process.stdout.write("[Test 38/39] Baked Open Assets, Kubernetes PVC Props/Tiles & Pack Sync... ");
   assert.ok(nodeFsMod.existsSync(nodePathMod.join(repoRoot, "ATTRIBUTION.md")), "Root ATTRIBUTION.md must exist");
   const attrText = nodeFsMod.readFileSync(nodePathMod.join(repoRoot, "ATTRIBUTION.md"), "utf8");
   assert.ok(attrText.includes("Game-Icons.net") && attrText.includes("CC BY 3.0") && attrText.includes("CC0 1.0"));
@@ -3512,8 +3513,108 @@ async function runVerification() {
   }
   console.log("✅ PASSED");
 
+  process.stdout.write("[Test 39/39] 20-Point UI Design System & Unslop Craftsmanship Gate... ");
+  const uiFilesToAudit = [
+    "apps/quest-vtt/src/ui-template.ts",
+    "apps/quest-vtt/src/combat-audio-engine.ts",
+    "apps/quest-vtt/src/lighting-engine.ts",
+    "apps/quest-vtt/src/tools-weather-engine.ts",
+    "apps/quest-vtt/src/token-forge-engine.ts",
+    "apps/quest-vtt/src/dice-3d-engine.ts",
+    "apps/quest-vtt/src/google-auth.ts",
+    "apps/quest-admin/src/server.ts",
+    "apps/quest-admin/src/store-frontend.ts",
+  ];
+  const forbiddenUiRe = /(purple-|indigo-|violet-|fuchsia-|blur-2xl|blur-3xl|animate-bounce|animate-pulse|\bitalic\b|rounded-3xl)/g;
+  for (const relUiPath of uiFilesToAudit) {
+    const absUiPath = nodePathMod.resolve(process.cwd(), relUiPath);
+    const uiSrc = nodeFsMod.readFileSync(absUiPath, "utf8");
+    const matches = uiSrc.match(forbiddenUiRe);
+    assert.strictEqual(
+      matches,
+      null,
+      `Forbidden AI-slop class or italic prose found in ${relUiPath}: ${(matches || []).slice(0, 5).join(", ")}`
+    );
+  }
+
+  assert.strictEqual(
+    formatFriendlyUiError("ECONNREFUSED 127.0.0.1:3000"),
+    "Could not reach the HearthQuest server. Check your connection and try again."
+  );
+  assert.strictEqual(
+    formatFriendlyUiError("TypeError: Cannot read properties of undefined"),
+    "Something unexpected interrupted that action. Refresh the page and try again."
+  );
+
+  if (!vttServer.listening) {
+    await new Promise<void>((r) => vttServer.listen(0, "127.0.0.1", () => r()));
+  }
+  if (!adminServer.listening) {
+    await new Promise<void>((r) => adminServer.listen(0, "127.0.0.1", () => r()));
+  }
+
+  const vttGateHtmlRes = await httpRequestWithHeaders(vttServer, "GET", "/");
+  assert.strictEqual(vttGateHtmlRes.status, 200);
+  const storeHtmlRes = await httpRequestWithHeaders(adminServer, "GET", "/store");
+  assert.strictEqual(storeHtmlRes.status, 200);
+  const adminHtmlRes = await httpRequestWithHeaders(adminServer, "GET", "/");
+  assert.strictEqual(adminHtmlRes.status, 200);
+
+  for (const [label, resBody] of [
+    ["VTT Login Gate", vttGateHtmlRes.body],
+    ["Storefront", storeHtmlRes.body],
+    ["Admin Portal", adminHtmlRes.body],
+  ]) {
+    for (const token of [
+      "Inter",
+      "JetBrains Mono",
+      "text-wrap: balance",
+      "tabular-nums",
+      "prefers-reduced-motion",
+      "overflow-x: clip",
+    ]) {
+      assert.ok(resBody.includes(token), `${label} must include design token "${token}"`);
+    }
+  }
+  assert.ok(
+    adminHtmlRes.body.includes("Kubernetes Cluster & RTX 3080 AI Bridge Status") &&
+      !adminHtmlRes.body.includes("sqlite-db-badge"),
+    "Admin Portal must show Kubernetes Cluster heading without filler sqlite-db-badge"
+  );
+
+  const vttHtml404 = await httpRequestWithHeaders(vttServer, "GET", "/does-not-exist-ui-check", {
+    Accept: "text/html",
+  });
+  assert.strictEqual(vttHtml404.status, 404);
+  assert.ok(
+    String(vttHtml404.headers["content-type"] || "").includes("text/html") &&
+      vttHtml404.body.includes("HTTP 404") &&
+      vttHtml404.body.includes("HearthQuest"),
+    "VTT non-API HTML GET 404 must return branded HearthQuest HTML page"
+  );
+
+  const adminHtml404 = await httpRequestWithHeaders(adminServer, "GET", "/does-not-exist-ui-check", {
+    Accept: "text/html",
+  });
+  assert.strictEqual(adminHtml404.status, 404);
+  assert.ok(
+    String(adminHtml404.headers["content-type"] || "").includes("text/html") &&
+      adminHtml404.body.includes("HTTP 404") &&
+      adminHtml404.body.includes("HearthQuest"),
+    "Admin non-API HTML GET 404 must return branded HearthQuest HTML page"
+  );
+
+  const vttApi404 = await httpRequestWithHeaders(vttServer, "GET", "/api/does-not-exist-ui-check");
+  assert.strictEqual(vttApi404.status, 404);
+  assert.ok(String(vttApi404.headers["content-type"] || "").includes("application/json"));
+
+  const adminApi404 = await httpRequestWithHeaders(adminServer, "GET", "/api/does-not-exist-ui-check");
+  assert.strictEqual(adminApi404.status, 404);
+  assert.ok(String(adminApi404.headers["content-type"] || "").includes("application/json"));
+  console.log("✅ PASSED");
+
   console.log("\n==========================================================");
-  console.log("   VERIFICATION SUMMARY: 38/38 SUITES PASSED (100% CLEAN) ");
+  console.log("   VERIFICATION SUMMARY: 39/39 SUITES PASSED (100% CLEAN) ");
   console.log("==========================================================");
   if (vttServer.listening) {
     vttServer.closeAllConnections?.();

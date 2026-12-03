@@ -15,6 +15,7 @@ import {
   getBuildMetadata,
   getSafeRequestOrigin,
   isHttpsRequest,
+  renderHearthQuestErrorPageHtml,
   safeParseRequestUrl,
   sanitizeSvgContent,
 } from "@hearthquest/shared-types";
@@ -1654,6 +1655,23 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ ok: true, room, rewardedItem }));
     return;
+  }
+
+  if (req.method === "GET" && !pathname.startsWith("/api/") && !pathname.startsWith("/assets/")) {
+    const acceptHeader = String(req.headers.accept || "");
+    if (acceptHeader.includes("text/html") || acceptHeader === "*/*" || !acceptHeader) {
+      res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(
+        renderHearthQuestErrorPageHtml({
+          statusCode: 404,
+          title: "Tabletop Page Not Found",
+          subtitle: "That room link or quest page does not exist. Head back to the HearthQuest VTT lobby.",
+          homeHref: "/",
+          homeLabel: "Back to HearthQuest VTT",
+        })
+      );
+      return;
+    }
   }
 
   res.writeHead(404, { "Content-Type": "application/json" });
